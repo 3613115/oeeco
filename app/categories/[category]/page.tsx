@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { cache } from "react";
 import { WorkCard } from "@/components/WorkCard";
 import { categories, categoryLabels, isCategoryId, type CategoryId } from "@/lib/data";
 import { getPublicWorksByCategory } from "@/lib/work-service";
 
 export const dynamic = "force-dynamic";
+
+const getCategoryWorks = cache(getPublicWorksByCategory);
 
 const categoryDescriptions: Record<Exclude<CategoryId, "all">, string> = {
   game: "Playable AI-made games, casual browser experiments, and interactive game loops.",
@@ -166,10 +169,12 @@ export async function generateMetadata({
   }
 
   const label = categoryLabels[category];
+  const works = await getCategoryWorks(category);
 
   return {
     title: `${label} Works`,
     description: categoryDescriptions[category],
+    robots: works.length ? undefined : { index: false, follow: true },
     alternates: {
       canonical: `/categories/${category}`,
     },
@@ -189,7 +194,7 @@ export default async function CategoryPage({ params }: { params: Promise<{ categ
     notFound();
   }
 
-  const works = await getPublicWorksByCategory(category);
+  const works = await getCategoryWorks(category);
   const label = categoryLabels[category];
   const guidance = categoryGuidance[category];
 

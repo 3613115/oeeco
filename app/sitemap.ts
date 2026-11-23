@@ -5,6 +5,8 @@ import { categories, works, type CategoryId } from "@/lib/data";
 import { absoluteUrl } from "@/lib/site";
 import { getPublishedWorks } from "@/lib/work-service";
 
+export const dynamic = "force-dynamic";
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const publishedWorks = await getPublishedWorks();
   const allWorksById = new Map([...publishedWorks, ...works].map((work) => [work.id, work]));
@@ -99,8 +101,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.6,
   }));
 
+  const populatedCategories = new Set<CategoryId>(Array.from(allWorksById.values(), (work) => work.category));
   const categoryRoutes: MetadataRoute.Sitemap = categories
-    .filter((category): category is [Exclude<CategoryId, "all">, string] => category[0] !== "all")
+    .filter(([id]) => populatedCategories.has(id))
     .map(([id]) => ({
       url: absoluteUrl(`/categories/${id}`),
       lastModified: now,

@@ -17,7 +17,6 @@ const categoryLinks = [
   ["Tools", "/categories/tool"],
   ["Interactive", "/categories/story"],
   ["Visual", "/categories/visual"],
-  ["AI Experiments", "/categories/ai"],
 ];
 
 const policyLinks = [

@@ -7443,7 +7443,7 @@ button {
   }
 
   .neon-poster-workbench {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .launch-checklist-workbench {
@@ -7603,13 +7603,18 @@ button {
   .nav-links {
     grid-column: 1 / -1;
     min-width: 0;
-    overflow-x: auto;
-    overscroll-behavior-inline: contain;
-    scrollbar-width: none;
+    flex-wrap: wrap;
+    gap: 2px 3px;
   }
 
-  .nav-links::-webkit-scrollbar {
-    display: none;
+  .nav-links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 44px;
+    padding: 6px 5px;
+    font-size: 13px;
+    white-space: nowrap;
   }
 
   .avatar-button {
@@ -7746,7 +7751,7 @@ button {
   }
 
   .mood-garden-hero {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .mood-garden-copy h1 {
@@ -7759,7 +7764,9 @@ button {
   }
 
   .mood-garden-stage {
-    min-height: 420px;
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
     aspect-ratio: 4 / 5;
   }
 
@@ -7808,7 +7815,7 @@ button {
   }
 
   .neon-poster-hero {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .neon-poster-copy h1 {
@@ -7825,12 +7832,18 @@ button {
   }
 
   .neon-poster-stage {
-    min-height: 560px;
-    aspect-ratio: 3 / 4;
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+    min-height: 0;
+    padding: 12px;
   }
 
   .neon-poster-stage canvas {
-    min-height: 520px;
+    display: block;
+    height: auto;
+    min-width: 0;
+    min-height: 0;
+    aspect-ratio: 9 / 13;
   }
 
   .neon-poster-actions {
@@ -10017,6 +10030,10 @@ button {
   background: #050c17;
 }
 
+.orbital-run-card .orbital-touch-help {
+  display: none;
+}
+
 .orbital-touch-controls > div {
   display: flex;
   gap: 8px;
@@ -10111,6 +10128,12 @@ button {
 
   .orbital-header h1 {
     font-size: 36px;
+    line-height: 1;
+  }
+
+  .orbital-header > div:first-child {
+    min-width: 0;
+    max-width: 100%;
   }
 
   .orbital-flight-state {
@@ -10184,14 +10207,14 @@ button {
     border-left: 0;
   }
 
+  .orbital-run-card .orbital-touch-help {
+    display: block;
+  }
+
   .orbital-touch-controls {
     position: sticky;
     bottom: 0;
     z-index: 8;
-    display: flex;
-  }
-
-  .orbital-touch-controls {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
@@ -10210,7 +10233,12 @@ button {
 
 @media (hover: none), (pointer: coarse) {
   .orbital-touch-controls {
-    display: flex;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .orbital-run-card .orbital-touch-help {
+    display: block;
   }
 }
 

@@ -1041,7 +1041,7 @@ export function OrbitalSalvage() {
       <header className="orbital-header">
         <div>
           <span className="orbital-kicker"><Orbit size={15} /> Final contract // phase F</span>
-          <h1>ORBITAL<span>//</span>SALVAGE</h1>
+          <h1>ORBITAL<span>//</span><wbr />SALVAGE</h1>
           <p>A complete salvage run with briefing, hazards, service bay, and contract summary</p>
         </div>
         <div className={`orbital-flight-state is-${telemetry.status}`}>
@@ -1107,6 +1107,11 @@ export function OrbitalSalvage() {
                     <span><strong>3</strong> Tow cargo into the recovery ring</span>
                   </div>
                 )}
+                {runState === "briefing" ? (
+                  <p className="orbital-touch-help">
+                    On touch screens, use the bar below the flight view. Hold the arrows to turn or brake, hold THRUST or REEL, and tap GRAPPLE to fire or release.
+                  </p>
+                ) : null}
                 <div className="orbital-run-stats">
                   <span><strong>{telemetry.recovered}/{telemetry.contractTarget}</strong> cargo</span>
                   <span><strong>{telemetry.credits}</strong> credits</span>

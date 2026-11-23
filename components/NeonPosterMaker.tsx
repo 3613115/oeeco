@@ -96,7 +96,6 @@ function wrapText(ctx: CanvasRenderingContext2D, text: string, maxWidth: number)
 
 export function NeonPosterMaker() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const stageRef = useRef<HTMLDivElement | null>(null);
   const [title, setTitle] = useState("MAKE IT GLOW");
   const [subtitle, setSubtitle] = useState("A fast poster tool for small launches, demos, and creator experiments.");
   const [paletteKey, setPaletteKey] = useState<PaletteKey>("cyber");
@@ -266,13 +265,9 @@ export function NeonPosterMaker() {
 
   const resizeCanvas = useCallback(() => {
     const canvas = canvasRef.current;
-    const stage = stageRef.current;
-    if (!canvas || !stage) return;
-    const rect = stage.getBoundingClientRect();
-    canvas.width = Math.max(360, Math.floor(rect.width));
-    canvas.height = Math.max(520, Math.floor(rect.height));
-    canvas.style.width = `${rect.width}px`;
-    canvas.style.height = `${rect.height}px`;
+    if (!canvas) return;
+    canvas.width = Math.max(360, canvas.clientWidth);
+    canvas.height = Math.max(520, canvas.clientHeight);
     drawPoster();
   }, [drawPoster]);
 
@@ -397,7 +392,7 @@ export function NeonPosterMaker() {
           </div>
         </div>
 
-        <div className="neon-poster-stage" ref={stageRef}>
+        <div className="neon-poster-stage">
           <canvas ref={canvasRef} aria-label="Generated neon poster preview" role="img" />
           <div className="neon-poster-hint">
             <Sparkles size={15} aria-hidden="true" />

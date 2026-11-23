@@ -113,7 +113,6 @@ function drawRoundRect(ctx: CanvasRenderingContext2D, x: number, y: number, widt
 
 export function MoodGarden() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const stageRef = useRef<HTMLDivElement | null>(null);
   const frameRef = useRef<number | null>(null);
   const [moodKey, setMoodKey] = useState<MoodKey>("calm");
   const [density, setDensity] = useState(64);
@@ -278,13 +277,11 @@ export function MoodGarden() {
 
   const resizeCanvas = useCallback(() => {
     const canvas = canvasRef.current;
-    const stage = stageRef.current;
-    if (!canvas || !stage) return;
-    const rect = stage.getBoundingClientRect();
-    canvas.width = Math.max(340, Math.floor(rect.width));
-    canvas.height = Math.max(360, Math.floor(rect.height));
-    canvas.style.width = `${rect.width}px`;
-    canvas.style.height = `${rect.height}px`;
+    if (!canvas || !canvas.clientWidth || !canvas.clientHeight) return;
+    const { clientWidth: width, clientHeight: height } = canvas;
+    const scale = Math.max(1, 340 / width, 360 / height);
+    canvas.width = Math.round(width * scale);
+    canvas.height = Math.round(height * scale);
     drawGarden();
   }, [drawGarden]);
 
@@ -379,7 +376,7 @@ export function MoodGarden() {
         </div>
       </div>
 
-      <div className="mood-garden-stage" ref={stageRef}>
+      <div className="mood-garden-stage">
         <canvas ref={canvasRef} aria-label={`${mood.label} animated mood garden`} role="img" />
       </div>
 

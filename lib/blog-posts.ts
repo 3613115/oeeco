@@ -1319,6 +1319,10 @@ const archiveBlogPosts: BlogPost[] = [
       "Orbital Salvage is one of the more useful oeeco examples because it shows how an AI-assisted game can move beyond a one-screen toy. The work has a recognizable setting, a physical movement model, and a recovery objective that gives the player a reason to keep correcting their path.",
       "This case study looks at the page as a visitor would experience it: what the first minute teaches, where the interaction earns attention, and what creators can learn when turning a generated prototype into a public browser game.",
     ],
+    testedWith: [
+      "November 22, 2026: public standalone demo in Chromium, 1280 px viewport, keyboard",
+      "Two fresh starts with the same thrust, coast, and braking sequence",
+    ],
     relatedLinks: [
       {
         label: "Orbital Salvage",
@@ -1341,8 +1345,26 @@ const archiveBlogPosts: BlogPost[] = [
         heading: "What the work promises",
         body: [
           "The promise is not just space visuals. The promise is precision recovery under motion constraints. That matters because a game becomes easier to judge when the visitor can name the loop: approach, correct velocity, avoid overshooting, recover the target, and try to do it with more control.",
-          "For AdSense and content quality, this distinction is important. The page is not a thin entry around a canvas. It supports an actual interactive claim that a visitor can test.",
+          "The briefing sets a target of three salvage objects. During a run, the flight panel shows Velocity and the contract shows how many objects have been banked. These are separate readings: the ship can be moving without making progress on the contract.",
         ],
+      },
+      {
+        heading: "Flight check: thrust, coast, then brake",
+        body: [
+          "Open the standalone demo from the work page. Select Start run, hold W for about 0.65 seconds, release it for about 0.4 seconds, then hold S for about 0.65 seconds. Read Velocity at each step. Use Reset flight before repeating the sequence.",
+          "In both runs, releasing thrust left the ship moving. Holding S then reduced the displayed speed. Reset flight returned the ship to ARMED at 0.0 m/s, with zero of three objects banked. The table records two observed runs; exact readings can vary with timing.",
+        ],
+        table: {
+          columns: ["Run", "After thrust", "After coasting", "After braking"],
+          rows: [
+            ["1", "1.7 m/s", "1.7 m/s", "0.7 m/s"],
+            ["2", "2.1 m/s", "1.8 m/s", "0.4 m/s"],
+          ],
+        },
+        note: {
+          label: "Scope of the check",
+          text: "This pass verified the opening flight controls and reset. It did not bank cargo, complete a contract, or test post-run results.",
+        },
       },
       {
         heading: "Why the physics loop creates value",
@@ -1368,7 +1390,7 @@ const archiveBlogPosts: BlogPost[] = [
       {
         heading: "What would make it stronger",
         body: [
-          "The next improvements would be clearer mission summaries, a short post-run debrief, and a compact list of what changed between attempts. Those additions would deepen the learning loop without making the game heavier.",
+          "Our editorial preference would be to teach that first coast deliberately. A short prompt to release thrust and watch Velocity before firing the grapple would connect the ship's movement to the recovery task. That is a suggestion based on the opening test, not a finding about the rest of the contract.",
           "That is the main lesson: small AI-made games become more valuable when they explain their own interaction well enough for visitors to study them, not only play them once.",
         ],
       },
@@ -1386,6 +1408,11 @@ const archiveBlogPosts: BlogPost[] = [
     intro: [
       "Customer Interview Signal Lab is useful because it starts from a real founder problem: interviews are messy, and weak evidence often sounds convincing until someone forces it into a structure.",
       "This review looks at the tool as a small product rather than as a demo. The important question is whether it helps a visitor make a better next research decision.",
+    ],
+    testedWith: [
+      "November 22, 2026: public standalone demo in Chromium, 1280 px viewport",
+      "Built-in sample, then a synthetic one-line note with fewer evidence fields",
+      "Copy report and Reset sample",
     ],
     relatedLinks: [
       {
@@ -1425,6 +1452,26 @@ const archiveBlogPosts: BlogPost[] = [
           "The best output is not a fluent paragraph. It is a structure that changes what the user does next. Signal scores, themes, and next interview questions can help a founder decide whether to keep exploring, narrow the audience, or ask harder questions.",
           "This is why interactive tools can be stronger than static blog posts. The visitor can test the workflow on their own material instead of merely reading advice.",
         ],
+      },
+      {
+        heading: "What changed when we removed the evidence",
+        body: [
+          "Select Reset sample to load the founder discovery example. Leave the persona, research goal, interview stage, and buyer type in place. Replace Interview notes with “I tried it once. It seemed useful.” Clear Strongest quote, Current alternative, and Desired outcome. The report updates as you edit. These are synthetic inputs, not real customer interviews.",
+          "The built-in sample scored 90/100 and showed Strong signal. The sparse version scored 60/100 and showed Weak signal. Its copied report advised against building yet. Copy report included the score and recommended action, and Reset sample restored 90/100.",
+        ],
+        table: {
+          columns: ["Displayed metric", "Built-in sample", "Sparse version"],
+          rows: [
+            ["Overall evidence", "90", "60"],
+            ["Current alternative", "96", "42"],
+            ["Objection clarity", "78", "38"],
+            ["Interview depth", "88", "89"],
+          ],
+        },
+        note: {
+          label: "Editorial interpretation",
+          text: "Interview depth rose by one point even though the notes were much thinner. This test changed several fields, so it cannot isolate the reason. Use the score to pick a follow-up question, then go back to the evidence. A high score does not validate demand or predict purchases.",
+        },
       },
       {
         heading: "Trust and limitation signals",

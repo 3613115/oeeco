@@ -57,13 +57,26 @@ export default function PrivacyPage() {
         <h2>Service providers and advertising</h2>
         <p>
           oeeco.com uses Vercel for hosting, Supabase for accounts and work data, and Google for optional sign-in and
-          AdSense advertising. These providers may process technical information under their own policies. Google and
-          other advertising partners may use cookies or similar identifiers to serve and measure ads based on visits to
-          this or other sites. You can manage personalized ads in{" "}
+          AdSense advertising. These providers may process technical information under their own policies.
+        </p>
+        <p>
+          When ads are requested or shown, Google and other advertising partners may place or read cookies in your
+          browser and may collect information through web beacons, IP addresses, or other identifiers. Information
+          about your browser, device, page visits, and ad interactions may be collected and shared with advertising
+          providers to deliver and measure ads, help prevent fraud, and personalize advertising where permitted by your
+          choices and applicable requirements. Read more about{" "}
+          <a href="https://policies.google.com/technologies/partner-sites" rel="noopener noreferrer" target="_blank">
+            how Google uses data from partner sites
+          </a>
+          .
+        </p>
+        <p>
+          You can manage Google ad personalization in{" "}
           <a href="https://adssettings.google.com/" rel="noopener noreferrer" target="_blank">
             Google Ads Settings
           </a>
-          .
+          {" "}and manage cookies in your browser settings. Where a privacy choices message is available on oeeco,
+          you can use it to review or change your choices.
         </p>
       </section>
 
