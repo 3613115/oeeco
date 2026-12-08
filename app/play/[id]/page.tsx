@@ -1,7 +1,7 @@
 import { Info, Shield } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { PlayRunner } from "@/components/PlayRunner";
 import { WorkReportButton } from "@/components/WorkReportButton";
 import { getPlayPreviewHtml } from "@/lib/play-preview";
@@ -49,6 +49,8 @@ export default async function PlayPage({ params }: { params: Promise<{ id: strin
   if (!work) {
     notFound();
   }
+
+  if (work.nativeGame) redirect(`/works/${work.id}#play-${work.id}`);
 
   await recordWorkEngagement(work.id, "try");
 

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675" role="img" aria-labelledby="title">
+  <title id="title">Prism Relay</title>
+  <defs>
+    <pattern id="grid" width="34" height="34" patternUnits="userSpaceOnUse">
+      <path d="M0 34V0h34" fill="none" stroke="#253744"/>
+    </pattern>
+    <radialGradient id="fade">
+      <stop stop-color="#152530"/>
+      <stop offset="1" stop-color="#0b1119"/>
+    </radialGradient>
+  </defs>
+  <path fill="#0b1119" d="M0 0h1200v675H0z"/>
+  <ellipse cx="816" cy="337" rx="384" ry="337" fill="url(#fade)"/>
+  <path d="M598 140H993v395H598z" fill="url(#grid)" opacity=".65"/>
+  <g fill="none" stroke="#425766">
+    <circle cx="795" cy="337" r="174"/>
+    <circle cx="795" cy="337" r="152" stroke-dasharray="1 6"/>
+    <path d="M596 169v-31h31m337 0h31v31m0 337v31h-31m-337 0h-31v-31"/>
+  </g>
+  <path d="m795 220 105 186H690z" fill="#213944" stroke="#9cbcc3" stroke-width="1.6"/>
+  <path d="M795 220v139l105 47m-105-47-105 47" fill="none" stroke="#5d7f87"/>
+  <g fill="none" stroke-width="2.5">
+    <path d="M584 357h211" stroke="#d5efee"/>
+    <path d="m795 357 210-86" stroke="#8fe6e1"/>
+    <path d="m795 357 210 21" stroke="#e6b96d"/>
+  </g>
+  <g stroke-width="1.5">
+    <circle cx="584" cy="357" r="4" fill="#d5efee"/>
+    <circle cx="795" cy="357" r="4" fill="#e8edf2"/>
+    <circle cx="1005" cy="271" r="5" fill="#0b1119" stroke="#8fe6e1"/>
+    <circle cx="1005" cy="378" r="5" fill="#0b1119" stroke="#e6b96d"/>
+  </g>
+  <text x="130" y="226" fill="#8fe6e1" font-family="Consolas,monospace" font-size="17" letter-spacing="4">OPTICAL PUZZLE</text>
+  <text x="124" y="334" fill="#e8edf2" font-family="Segoe UI,sans-serif" font-size="116" letter-spacing="-8">Prism</text>
+  <text x="124" y="431" fill="#e8edf2" font-family="Segoe UI,sans-serif" font-size="116" letter-spacing="-8">Relay<tspan fill="#8fe6e1">.</tspan></text>
+  <text x="130" y="493" fill="#a3afba" font-family="Segoe UI,sans-serif" font-size="26">Restore the Light. Solve the Path.</text>
+</svg>

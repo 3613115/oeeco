@@ -108,6 +108,9 @@ export async function getPublicWorksByCreator(creatorId: string) {
 }
 
 export async function getPublicCreator(creatorId: string) {
+  const builtInCreator = seedWorks.find((work) => work.creatorId === creatorId && work.creator)?.creator;
+  if (builtInCreator) return builtInCreator;
+
   const supabase = getSupabasePublicServerClient();
   if (supabase) {
     const { data } = await supabase

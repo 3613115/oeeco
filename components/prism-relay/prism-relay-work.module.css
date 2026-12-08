@@ -1,0 +1,19 @@
+.detail > :global(.side-panel) { grid-column: 2; grid-row: 1; }
+.work { display: grid; grid-column: 1 / -1; min-width: 0; gap: 24px; }
+.player { overflow: hidden; border-radius: 8px; scroll-margin-top: 92px; }
+.guide { padding: clamp(16px, 4vw, 42px); }
+.guide section { max-width: 72ch; margin-block: 24px; scroll-margin-top: 92px; }
+.guide h2 { font-size: clamp(1.35rem, 3vw, 1.7rem); margin: 0 0 10px; }
+.guide h3 { font-size: 1rem; margin: 18px 0 4px; }
+.guide p, .guide li { color: var(--muted); line-height: 1.7; }
+.guide p { margin: 0 0 10px; }
+.guide ul { margin: 0; padding-left: 22px; }
+.guide li + li { margin-top: 6px; }
+.contents, .more { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+.contents a, .more a { display: inline-flex; align-items: center; min-height: 44px; color: var(--leaf); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.more { border-top: 1px solid var(--line); padding-top: 10px; }
+
+@media (max-width: 980px) {
+  .detail > :global(.side-panel) { grid-column: auto; grid-row: auto; }
+  .player, .guide section { scroll-margin-top: 160px; }
+}

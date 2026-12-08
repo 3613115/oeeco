@@ -29,6 +29,7 @@ export type Work = {
   summary: string;
   detail: string;
   demoUrl?: string | null;
+  nativeGame?: "prism-relay";
   curation?: WorkCuration;
   comments: Array<[string, string, string]>;
   frame: "fishing" | "crm" | "story" | "garden" | "kitchen" | "clock" | "upload";
@@ -92,7 +93,40 @@ export const creators: Record<string, Creator> = {
   },
 };
 
-export const works: Work[] = [];
+const oeecoStudio: Creator = {
+  id: "oeeco-studio",
+  name: "OEECO Studio",
+  handle: "",
+  avatar: "/icon.svg",
+  bio: "OEECO Studio designs original browser games. Its first release, Prism Relay, is a handcrafted optical puzzle about routing light through mirrors and prisms.",
+  followers: "",
+};
+
+export const works: Work[] = [
+  {
+    id: "prism-relay",
+    title: "Prism Relay",
+    type: "Game",
+    category: "game",
+    creatorId: oeecoStudio.id,
+    creator: oeecoStudio,
+    cover: "/assets/cover-prism-relay.svg",
+    tags: ["optical puzzles", "logic", "mirrors", "prisms"],
+    views: 0,
+    likes: 0,
+    collections: 0,
+    tryClicks: 0,
+    demoOpens: 0,
+    shares: 0,
+    tool: "Next.js, React, TypeScript, SVG",
+    createdAt: "2026-12-08",
+    summary: "Rotate mirrors, split white light into cyan and amber, and restore every receiver in 24 handcrafted optical puzzles. Play free in your browser.",
+    detail: "Follow the beam from its source to the first mirror. Turn the mirror 90° to redirect the beam, then trace the new path to the next piece. A blocker stops light. A prism sends cyan straight ahead and turns amber left relative to the incoming beam. Light every matching receiver to finish the level.",
+    nativeGame: "prism-relay",
+    comments: [],
+    frame: "upload",
+  },
+];
 
 export function getPublicCreatorName(displayName?: string | null, username?: string | null) {
   return [displayName, username]

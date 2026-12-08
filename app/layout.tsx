@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { SiteFooter } from "@/components/SiteFooter";
+import { SiteFrame, SiteOnly } from "@/components/SiteFrame";
 import { SiteHeader } from "@/components/SiteHeader";
 import {
   absoluteUrl,
@@ -62,20 +63,22 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en">
       <head>
-        <script
-          async
-          src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${googleAdSenseClient}`}
-          crossOrigin="anonymous"
-        />
+        <SiteOnly>
+          <script
+            async
+            src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${googleAdSenseClient}`}
+            crossOrigin="anonymous"
+          />
+        </SiteOnly>
       </head>
       <body>
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
-        />
-        <SiteHeader />
-        <main className="app-shell">{children}</main>
-        <SiteFooter />
+        <SiteOnly>
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
+          />
+        </SiteOnly>
+        <SiteFrame header={<SiteHeader />} footer={<SiteFooter />}>{children}</SiteFrame>
       </body>
     </html>
   );

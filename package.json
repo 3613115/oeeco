@@ -8,7 +8,8 @@
     "start": "next start -H 127.0.0.1 -p 3000",
     "typecheck": "tsc --noEmit",
     "check:site": "node scripts/check-site-readiness.mjs",
-    "check:quality": "node scripts/check-public-quality.mjs"
+    "check:quality": "node scripts/check-public-quality.mjs",
+    "test:prism-relay": "tsc --ignoreConfig --strict --types node --target ES2022 --module Node16 --outDir node_modules/.cache/prism-relay-tests lib/prism-relay/game.test.ts && node ./node_modules/.cache/prism-relay-tests/game.test.js"
   },
   "dependencies": {
     "@supabase/supabase-js": "latest",

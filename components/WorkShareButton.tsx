@@ -10,7 +10,7 @@ type WorkShareButtonProps = {
   summary: string;
   title: string;
   url: string;
-  workId: string;
+  workId?: string;
 };
 
 export function WorkShareButton({
@@ -38,7 +38,7 @@ export function WorkShareButton({
   }
 
   async function shareWork() {
-    trackWorkEngagement(workId, "share");
+    if (workId) trackWorkEngagement(workId, "share");
     const shareUrl = getShareUrl(url);
 
     if (shouldUseNativeShare({ title, text: summary, url: shareUrl })) {

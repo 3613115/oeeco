@@ -6,6 +6,8 @@ import { notFound } from "next/navigation";
 import { TrackedExternalLink } from "@/components/TrackedExternalLink";
 import { WorkReportButton } from "@/components/WorkReportButton";
 import { WorkShareButton } from "@/components/WorkShareButton";
+import { PrismRelayWork } from "@/components/prism-relay/PrismRelayWork";
+import prismStyles from "@/components/prism-relay/prism-relay-work.module.css";
 import { formatNumber, getWorkCreator, works, type Work } from "@/lib/data";
 import { tagToSlug } from "@/lib/discovery";
 import { getRunnerPolicy } from "@/lib/play-runner";
@@ -34,7 +36,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   }
 
   const creator = getWorkCreator(work);
-  const title = `${work.title} by ${creator.name}`;
+  const title = work.nativeGame === "prism-relay" ? "Prism Relay – Optical Puzzle Game" : `${work.title} by ${creator.name}`;
   const description = getMetaDescription(
     work.summary || work.detail,
     `Explore ${work.title}, an AI-made ${work.type.toLowerCase()} by ${creator.name} on oeeco, with browser-first details, tags, and a safe TRY route.`,
@@ -50,6 +52,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
     alternates: {
       canonical: path,
     },
+    ...(work.nativeGame ? { robots: { index: true, follow: true } } : {}),
     openGraph: {
       title,
       description,
@@ -85,7 +88,7 @@ export default async function WorkDetailPage({ params }: { params: Promise<{ id:
     notFound();
   }
 
-  await recordWorkEngagement(work.id, "view");
+  if (!work.nativeGame) await recordWorkEngagement(work.id, "view");
 
   const creator = getWorkCreator(work);
   const runnerPolicy = getRunnerPolicy(work.demoUrl);
@@ -109,7 +112,7 @@ export default async function WorkDetailPage({ params }: { params: Promise<{ id:
     creativeWorkStatus: "Published",
     sameAs: runnerPolicy.playableUrl ? [runnerPolicy.playableUrl] : undefined,
     creator: {
-      "@type": "Person",
+      "@type": work.nativeGame ? "Organization" : "Person",
       name: creator.name,
       url: absoluteUrl(`/creators/${creator.id}`),
     },
@@ -117,9 +120,9 @@ export default async function WorkDetailPage({ params }: { params: Promise<{ id:
     keywords: work.tags.join(", "),
     potentialAction: {
       "@type": "PlayAction",
-      target: absoluteUrl(`/play/${work.id}`),
+      target: absoluteUrl(work.nativeGame ? `/works/${work.id}#play-${work.id}` : `/play/${work.id}`),
     },
-    interactionStatistic: [
+    interactionStatistic: work.nativeGame ? undefined : [
       {
         "@type": "InteractionCounter",
         interactionType: "https://schema.org/ViewAction",
@@ -144,7 +147,7 @@ export default async function WorkDetailPage({ params }: { params: Promise<{ id:
   };
 
   return (
-    <section className="detail-grid">
+    <section className={work.nativeGame ? `detail-grid ${prismStyles.detail}` : "detail-grid"}>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(workJsonLd).replace(/</g, "\\u003c") }}
@@ -163,9 +166,9 @@ export default async function WorkDetailPage({ params }: { params: Promise<{ id:
           </Link>
           <p>{summary || instructions}</p>
           <div className="detail-actions">
-            <Link className="solid-button" href={`/play/${work.id}`}>
+            <Link className="solid-button" href={work.nativeGame ? `#play-${work.id}` : `/play/${work.id}`}>
               <Play size={17} aria-hidden="true" />
-              Try It
+              {work.nativeGame ? "Play Prism Relay" : "Try It"}
             </Link>
             {runnerPolicy.playableUrl ? (
               <TrackedExternalLink className="ghost-button" href={runnerPolicy.playableUrl} metric="demo_open" workId={work.id}>
@@ -173,9 +176,9 @@ export default async function WorkDetailPage({ params }: { params: Promise<{ id:
                 Open Demo
               </TrackedExternalLink>
             ) : null}
-            <WorkShareButton summary={work.summary} title={work.title} url={shareUrl} workId={work.id} />
+            <WorkShareButton summary={work.summary} title={work.title} url={shareUrl} workId={work.nativeGame ? undefined : work.id} />
           </div>
-          {guide || hasSeparateInstructions ? (
+          {!work.nativeGame && (guide || hasSeparateInstructions) ? (
             <section className="detail-editorial" aria-labelledby="work-guide-heading">
               <div>
                 <h2 id="work-guide-heading">{howToHeading}</h2>
@@ -195,13 +198,13 @@ export default async function WorkDetailPage({ params }: { params: Promise<{ id:
               ) : null}
             </section>
           ) : null}
-          <div className="detail-runner-card">
+          {!work.nativeGame && <div className="detail-runner-card">
             <span>
               <Shield size={17} aria-hidden="true" />
               {runnerPolicy.label}
             </span>
             <p>{runnerPolicy.helper}</p>
-          </div>
+          </div>}
           <div className="tag-row">
             {work.tags.map((tag) => (
               <Link className="small-pill" href={`/tags/${tagToSlug(tag)}`} key={tag}>
@@ -212,6 +215,8 @@ export default async function WorkDetailPage({ params }: { params: Promise<{ id:
         </div>
       </article>
 
+      {work.nativeGame === "prism-relay" && <PrismRelayWork instructions={instructions} />}
+
       <aside className="surface side-panel">
         <div className="report-panel">
           <span className="section-kicker">Report A Problem</span>
@@ -220,9 +225,9 @@ export default async function WorkDetailPage({ params }: { params: Promise<{ id:
           <WorkReportButton context="work" label="Report Issue" work={work} />
         </div>
         <div>
-          <span className="section-kicker">Work Stats</span>
+          <span className="section-kicker">{work.nativeGame ? "Work Details" : "Work Stats"}</span>
           <div className="stat-list">
-            <div className="stat-item">
+            {!work.nativeGame && <><div className="stat-item">
               <span>Views</span>
               <strong>{formatNumber(work.views)}</strong>
             </div>
@@ -245,7 +250,7 @@ export default async function WorkDetailPage({ params }: { params: Promise<{ id:
             <div className="stat-item">
               <span>Saves</span>
               <strong>{formatNumber(work.collections)}</strong>
-            </div>
+            </div></>}
             <div className="stat-item">
               <span>Tools</span>
               <strong>{work.tool}</strong>
