@@ -8,6 +8,8 @@ import { WorkReportButton } from "@/components/WorkReportButton";
 import { WorkShareButton } from "@/components/WorkShareButton";
 import { PrismRelayWork } from "@/components/prism-relay/PrismRelayWork";
 import prismStyles from "@/components/prism-relay/prism-relay-work.module.css";
+import { UpdraftWork } from "@/components/updraft/UpdraftWork";
+import updraftStyles from "@/components/updraft/updraft-work.module.css";
 import { formatNumber, getWorkCreator, works, type Work } from "@/lib/data";
 import { tagToSlug } from "@/lib/discovery";
 import { getRunnerPolicy } from "@/lib/play-runner";
@@ -36,7 +38,8 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   }
 
   const creator = getWorkCreator(work);
-  const title = work.nativeGame === "prism-relay" ? "Prism Relay – Optical Puzzle Game" : `${work.title} by ${creator.name}`;
+  const nativeTitles = { "prism-relay": "Prism Relay – Optical Puzzle Game", updraft: "UPDRAFT – Gliding Platform Adventure" };
+  const title = work.nativeGame ? nativeTitles[work.nativeGame] : `${work.title} by ${creator.name}`;
   const description = getMetaDescription(
     work.summary || work.detail,
     `Explore ${work.title}, an AI-made ${work.type.toLowerCase()} by ${creator.name} on oeeco, with browser-first details, tags, and a safe TRY route.`,
@@ -98,6 +101,7 @@ export default async function WorkDetailPage({ params }: { params: Promise<{ id:
   const hasSeparateInstructions = Boolean(summary && instructions && summary !== instructions);
   const howToHeading = work.category === "game" ? "How to play" : work.category === "tool" ? "How to use it" : "How to explore it";
   const shareUrl = absoluteUrl(`/works/${work.id}`);
+  const detailStyles = work.nativeGame === "updraft" ? updraftStyles.detail : work.nativeGame === "prism-relay" ? prismStyles.detail : "";
   const workJsonLd = {
     "@context": "https://schema.org",
     "@type": ["CreativeWork", "WebApplication"],
@@ -147,7 +151,7 @@ export default async function WorkDetailPage({ params }: { params: Promise<{ id:
   };
 
   return (
-    <section className={work.nativeGame ? `detail-grid ${prismStyles.detail}` : "detail-grid"}>
+    <section className={`detail-grid ${detailStyles}`.trim()}>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(workJsonLd).replace(/</g, "\\u003c") }}
@@ -168,7 +172,7 @@ export default async function WorkDetailPage({ params }: { params: Promise<{ id:
           <div className="detail-actions">
             <Link className="solid-button" href={work.nativeGame ? `#play-${work.id}` : `/play/${work.id}`}>
               <Play size={17} aria-hidden="true" />
-              {work.nativeGame ? "Play Prism Relay" : "Try It"}
+              {work.nativeGame ? `Play ${work.title}` : "Try It"}
             </Link>
             {runnerPolicy.playableUrl ? (
               <TrackedExternalLink className="ghost-button" href={runnerPolicy.playableUrl} metric="demo_open" workId={work.id}>
@@ -216,6 +220,7 @@ export default async function WorkDetailPage({ params }: { params: Promise<{ id:
       </article>
 
       {work.nativeGame === "prism-relay" && <PrismRelayWork instructions={instructions} />}
+      {work.nativeGame === "updraft" && <UpdraftWork instructions={instructions} />}
 
       <aside className="surface side-panel">
         <div className="report-panel">

@@ -4,7 +4,8 @@ import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 
 function useStandalonePreview() {
-  return usePathname() === "/preview/prism-relay";
+  const pathname = usePathname();
+  return pathname === "/preview/prism-relay" || pathname === "/preview/updraft";
 }
 
 export function SiteOnly({ children }: { children: ReactNode }) {

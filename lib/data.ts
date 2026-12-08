@@ -29,7 +29,7 @@ export type Work = {
   summary: string;
   detail: string;
   demoUrl?: string | null;
-  nativeGame?: "prism-relay";
+  nativeGame?: "prism-relay" | "updraft";
   curation?: WorkCuration;
   comments: Array<[string, string, string]>;
   frame: "fishing" | "crm" | "story" | "garden" | "kitchen" | "clock" | "upload";
@@ -103,6 +103,29 @@ const oeecoStudio: Creator = {
 };
 
 export const works: Work[] = [
+  {
+    id: "updraft",
+    title: "UPDRAFT",
+    type: "Game",
+    category: "game",
+    creatorId: oeecoStudio.id,
+    creator: oeecoStudio,
+    cover: "/assets/cover-updraft.png",
+    tags: ["platformer", "gliding", "wind", "single-player"],
+    views: 0,
+    likes: 0,
+    collections: 0,
+    tryClicks: 0,
+    demoOpens: 0,
+    shares: 0,
+    tool: "Next.js, React, TypeScript, Canvas 2D",
+    createdAt: "2026-12-08",
+    summary: "Run, jump, and glide across 12 handcrafted sky routes. Ride updrafts, read crosswinds, and bring the light back to Stormline in this free browser game.",
+    detail: "Run to the edge of an island before jumping. Keep the jump control held to open the glider near the top of the jump. Follow rising wind to gain height, or release the glider to descend onto a ledge. Land on the destination island and walk up to its beacon.",
+    nativeGame: "updraft",
+    comments: [],
+    frame: "upload",
+  },
   {
     id: "prism-relay",
     title: "Prism Relay",
