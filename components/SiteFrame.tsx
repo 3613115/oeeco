@@ -5,7 +5,8 @@ import type { ReactNode } from "react";
 
 function useStandalonePreview() {
   const pathname = usePathname();
-  return pathname === "/preview/prism-relay" || pathname === "/preview/updraft" || pathname === "/preview/little-harbor";
+  return pathname === "/preview/prism-relay" || pathname === "/preview/updraft" ||
+    pathname === "/preview/little-harbor" || pathname === "/preview/hopscape";
 }
 
 export function SiteOnly({ children }: { children: ReactNode }) {

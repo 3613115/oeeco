@@ -1,3 +1,5 @@
+import { hopscapeTitle } from "./hopscape/identity";
+
 export type CategoryId = "all" | "game" | "tool" | "story" | "visual" | "ai";
 
 export type Creator = {
@@ -29,7 +31,7 @@ export type Work = {
   summary: string;
   detail: string;
   demoUrl?: string | null;
-  nativeGame?: "prism-relay" | "updraft" | "little-harbor";
+  nativeGame?: "prism-relay" | "updraft" | "little-harbor" | "hopscape";
   curation?: WorkCuration;
   comments: Array<[string, string, string]>;
   frame: "fishing" | "crm" | "story" | "garden" | "kitchen" | "clock" | "upload";
@@ -103,6 +105,29 @@ const oeecoStudio: Creator = {
 };
 
 export const works: Work[] = [
+  {
+    id: "hopscape",
+    title: hopscapeTitle,
+    type: "Game",
+    category: "game",
+    creatorId: oeecoStudio.id,
+    creator: oeecoStudio,
+    cover: "/assets/hopscape/cover.webp",
+    tags: ["precision jumping", "arcade", "endless", "single-player"],
+    views: 0,
+    likes: 0,
+    collections: 0,
+    tryClicks: 0,
+    demoOpens: 0,
+    shares: 0,
+    tool: "Next.js, React, TypeScript, Canvas 2D",
+    createdAt: "2026-12-09",
+    summary: "One More Jump. Guide Lantern Frog across 24 handcrafted levels in three moonlit worlds, or chase a high score in Endless. Play free in your browser.",
+    detail: "Hold Space, click and hold, or press and hold inside the game. Release to jump. The next platform sets the direction, and how long you hold sets the distance. Aim for the gold band to land a Perfect.",
+    nativeGame: "hopscape",
+    comments: [],
+    frame: "upload",
+  },
   {
     id: "little-harbor",
     title: "Little Harbor",

@@ -12,6 +12,8 @@ import { UpdraftWork } from "@/components/updraft/UpdraftWork";
 import updraftStyles from "@/components/updraft/updraft-work.module.css";
 import { LittleHarborWork } from "@/components/little-harbor/LittleHarborWork";
 import harborStyles from "@/components/little-harbor/little-harbor-work.module.css";
+import { HopscapeWork } from "@/components/hopscape/HopscapeWork";
+import hopscapeStyles from "@/components/hopscape/hopscape-work.module.css";
 import { formatNumber, getWorkCreator, works, type Work } from "@/lib/data";
 import { tagToSlug } from "@/lib/discovery";
 import { getRunnerPolicy } from "@/lib/play-runner";
@@ -44,6 +46,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
     "prism-relay": "Prism Relay – Optical Puzzle Game",
     updraft: "UPDRAFT – Gliding Platform Adventure",
     "little-harbor": "Little Harbor – Port Management Game",
+    hopscape: "HOPSCAPE – Precision Jumping Game",
   };
   const title = work.nativeGame ? nativeTitles[work.nativeGame] : `${work.title} by ${creator.name}`;
   const description = getMetaDescription(
@@ -107,7 +110,12 @@ export default async function WorkDetailPage({ params }: { params: Promise<{ id:
   const hasSeparateInstructions = Boolean(summary && instructions && summary !== instructions);
   const howToHeading = work.category === "game" ? "How to play" : work.category === "tool" ? "How to use it" : "How to explore it";
   const shareUrl = absoluteUrl(`/works/${work.id}`);
-  const nativeDetailStyles = { "prism-relay": prismStyles.detail, updraft: updraftStyles.detail, "little-harbor": harborStyles.detail };
+  const nativeDetailStyles = {
+    "prism-relay": prismStyles.detail,
+    updraft: updraftStyles.detail,
+    "little-harbor": harborStyles.detail,
+    hopscape: hopscapeStyles.detail,
+  };
   const detailStyles = work.nativeGame ? nativeDetailStyles[work.nativeGame] : "";
   const workJsonLd = {
     "@context": "https://schema.org",
@@ -229,6 +237,7 @@ export default async function WorkDetailPage({ params }: { params: Promise<{ id:
       {work.nativeGame === "prism-relay" && <PrismRelayWork instructions={instructions} />}
       {work.nativeGame === "updraft" && <UpdraftWork instructions={instructions} />}
       {work.nativeGame === "little-harbor" && <LittleHarborWork instructions={instructions} />}
+      {work.nativeGame === "hopscape" && <HopscapeWork instructions={instructions} />}
 
       <aside className="surface side-panel">
         <div className="report-panel">
