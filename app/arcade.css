@@ -1,17 +1,3 @@
-/* The arcade uses the same shell and URLs as the rest of the site. */
-.arc-header,
-.arc-search-dialog,
-.arc-page,
-.account-shell {
-  --arc-ink: #f9f5ee;
-  --arc-muted: #bbb7c0;
-  --arc-accent: #ffbe66;
-  --arc-line: #3a3740;
-  color: var(--arc-ink);
-}
-body:has(.arc-page, .account-shell) {
-  background: #19181e;
-}
 body:has(.arc-page, .account-shell) .app-shell {
   width: min(1432px, 92%);
   padding: 0 0 48px;
@@ -25,11 +11,11 @@ body:has(.arc-page, .account-shell) .app-shell {
   max-width: calc(100% - 16px);
   margin: max(12px, env(safe-area-inset-top)) auto 0;
   padding: 5px 9px;
-  border: 1px solid #ffffff25;
+  border: 1px solid var(--brand-border);
   border-radius: 999px;
-  background: rgba(40, 37, 45, 0.92);
+  background: rgb(255 255 255 / 95%);
   backdrop-filter: blur(16px);
-  box-shadow: 0 5px 20px #0c0a112b;
+  box-shadow: var(--brand-shadow);
 }
 .arc-header nav {
   display: flex;
@@ -46,7 +32,7 @@ body:has(.arc-page, .account-shell) .app-shell {
   padding: 0 13px;
   border: 0;
   border-radius: 999px;
-  color: #e6e2e8;
+  color: var(--brand-text);
   background: transparent;
   white-space: nowrap;
   font: inherit;
@@ -55,24 +41,24 @@ body:has(.arc-page, .account-shell) .app-shell {
 }
 .arc-header :is(a, button):hover,
 .arc-header a[aria-current] {
-  color: var(--arc-ink);
-  background: #ffffff12;
+  color: var(--brand-purple);
+  background: var(--brand-tint);
 }
 .oeeco-wordmark {
-  font-family: Inter, system-ui, sans-serif;
-  font-size: 28px;
-  font-weight: 900;
-  letter-spacing: -0.075em;
-  line-height: 1;
-  text-transform: lowercase;
-  color: inherit;
+  display: block;
+  width: 96px;
+  height: auto;
+  flex: none;
 }
 .arc-header .arc-logo {
-  color: var(--arc-ink);
+  color: var(--brand-text);
   padding: 0 17px 0 9px;
 }
 .arc-header .arc-account {
-  background: #ffffff0c;
+  background: var(--brand-canvas);
+}
+.arc-header .arc-account[aria-current] {
+  background: var(--brand-tint);
 }
 .arc-header svg {
   width: 16px;
@@ -85,16 +71,16 @@ body:has(.arc-page, .account-shell) .app-shell {
   max-height: calc(100dvh - 108px);
   margin: clamp(68px, 12dvh, 108px) auto 0;
   padding: 0;
-  border: 1px solid #4e4855;
+  border: 1px solid var(--brand-border);
   border-radius: 22px;
-  background: #221f27;
-  box-shadow: 0 18px 70px #09081066;
-  color-scheme: dark;
+  background: var(--brand-surface);
+  box-shadow: 0 18px 70px rgb(40 23 54 / 18%);
+  color: var(--brand-text);
+  color-scheme: light;
   overscroll-behavior: contain;
 }
 .arc-search-dialog::backdrop {
-  background: #111017b8;
-  backdrop-filter: blur(4px);
+  background: linear-gradient(to bottom, transparent 64px, rgb(37 29 45 / 30%) 88px);
 }
 .arc-search-panel {
   padding: clamp(18px, 3vw, 30px);
@@ -113,28 +99,25 @@ body:has(.arc-page, .account-shell) .app-shell {
   letter-spacing: -0.045em;
   margin: 22px 0 14px;
 }
-.arc-search-panel .oeeco-wordmark {
-  color: var(--arc-ink);
-}
 .arc-close {
   display: grid;
   place-items: center;
   width: 40px;
   height: 40px;
-  border: 1px solid #504a56;
+  border: 1px solid var(--brand-border);
   border-radius: 50%;
   background: transparent;
-  color: var(--arc-ink);
+  color: var(--brand-text);
 }
 .arc-query {
   width: 100%;
   padding: 5px 5px 5px 14px;
-  border: 1px solid #57505d;
+  border: 1px solid var(--brand-border);
   border-radius: 13px;
-  background: #19171d;
+  background: var(--brand-canvas);
 }
 .arc-query:focus-within {
-  border-color: var(--arc-accent);
+  border-color: var(--brand-purple);
 }
 .arc-query input {
   min-width: 0;
@@ -145,7 +128,7 @@ body:has(.arc-page, .account-shell) .app-shell {
   font: inherit;
   font-size: 16px;
   background: transparent;
-  color: var(--arc-ink);
+  color: var(--brand-text);
 }
 .arc-query button,
 .arc-search-body button {
@@ -153,13 +136,13 @@ body:has(.arc-page, .account-shell) .app-shell {
   padding: 0 14px;
   border: 0;
   border-radius: 9px;
-  background: var(--arc-accent);
-  color: #241d15;
+  background: var(--brand-purple);
+  color: var(--brand-surface);
   font-weight: 700;
 }
 .arc-search-body > p {
   font-size: 13px;
-  color: var(--arc-muted);
+  color: var(--brand-muted);
   margin: 18px 0 10px;
 }
 .arc-search-grid {
@@ -178,7 +161,7 @@ body:has(.arc-page, .account-shell) .app-shell {
 }
 .arc-search-dialog :focus-visible,
 .account-shell :focus-visible {
-  outline: 2px solid var(--arc-accent);
+  outline: 2px solid var(--brand-purple);
   outline-offset: 2px;
 }
 .arc-query input:focus-visible {
@@ -191,27 +174,20 @@ body:has(.arc-page, .account-shell) .app-shell {
   background: transparent;
   font: inherit;
   font-weight: 760;
-  color: inherit;
+  color: var(--brand-muted);
   text-align: left;
 }
 .site-footer .oeeco-wordmark {
-  font-size: 24px;
+  width: 88px;
 }
 
 .account-shell.surface {
-  --ink: var(--arc-ink);
-  --muted: var(--arc-muted);
-  --line: #48424e;
-  --paper: #28252c;
-  --panel: #211f26;
-  --soft: #302c35;
-  --leaf: #efbb79;
-  color-scheme: dark;
+  color-scheme: light;
   margin: 28px auto 0;
   background: var(--panel);
   color: var(--ink);
   border-color: var(--line);
-  box-shadow: none;
+  box-shadow: var(--brand-shadow);
   border-radius: 18px;
 }
 .account-shell.account-entry {
@@ -221,7 +197,7 @@ body:has(.arc-page, .account-shell) .app-shell {
   padding: clamp(22px, 4vw, 36px);
 }
 .account-entry .oeeco-wordmark {
-  font-size: 23px;
+  width: 88px;
 }
 .account-shell .page-title {
   font-size: clamp(26px, 3vw, 34px);
@@ -236,8 +212,8 @@ body:has(.arc-page, .account-shell) .app-shell {
   line-height: 1.6;
 }
 .account-shell .solid-button {
-  background: var(--arc-accent);
-  color: #241d15;
+  background: var(--brand-purple);
+  color: var(--brand-surface);
   border: 0;
   box-shadow: none;
 }
@@ -264,8 +240,8 @@ body:has(.arc-page, .account-shell) .app-shell {
   border-color: var(--line);
 }
 .account-shell .account-status-tab.is-active {
-  background: var(--arc-accent);
-  color: #241d15;
+  background: var(--brand-purple);
+  color: var(--brand-surface);
 }
 .account-shell .account-status-tab.is-active strong {
   color: inherit;
@@ -280,18 +256,18 @@ body:has(.arc-page, .account-shell) .app-shell {
     .is-hidden,
     .account-priority-card svg
   ) {
-  color: var(--arc-accent);
+  color: var(--brand-purple);
 }
 .account-shell .toast {
   color: var(--ink);
-  background: #302b35;
+  background: var(--brand-tint);
 }
 
 @media (max-width: 580px) {
   .arc-search-dialog {
     width: calc(100% - 16px);
-    margin: max(8px, env(safe-area-inset-top)) auto 0;
-    max-height: calc(100dvh - 16px);
+    margin: max(68px, calc(env(safe-area-inset-top) + 62px)) auto 0;
+    max-height: calc(100dvh - max(76px, env(safe-area-inset-top) + 70px));
     border-radius: 17px;
   }
   .arc-search-grid {
@@ -329,14 +305,14 @@ body:has(.arc-page, .account-shell) .app-shell {
 }
 .arc-title-row h1,
 .arc-info h1 {
-  color: var(--arc-ink);
+  color: var(--brand-text);
   font-size: clamp(37px, 4.6vw, 68px);
   line-height: 1.02;
   letter-spacing: -0.065em;
   font-weight: 850;
 }
 .arc-title-row h1 span {
-  color: var(--arc-accent);
+  color: var(--brand-purple);
 }
 .arc-opening {
   padding-top: clamp(22px, 3vw, 38px);
@@ -357,9 +333,9 @@ body:has(.arc-page, .account-shell) .app-shell {
   position: relative;
   overflow: hidden;
   border-radius: 14px;
-  background: #302d35;
+  background: var(--brand-surface);
   aspect-ratio: 1.24;
-  box-shadow: inset 0 0 0 1px #fff1;
+  box-shadow: 0 0 0 1px var(--brand-border);
 }
 .arc-cover,
 .arc-video {
@@ -398,9 +374,9 @@ body:has(.arc-page, .account-shell) .app-shell {
   opacity: 1;
 }
 .arc-card:focus-visible,
-.arc-page :focus-visible,
+.arc-page :focus-visible:not(.arc-player-content *),
 .arc-header :focus-visible {
-  outline: 3px solid #ffbd67;
+  outline: 3px solid var(--brand-purple);
   outline-offset: 3px;
 }
 .arc-card.arc-feature {
@@ -420,8 +396,8 @@ body:has(.arc-page, .account-shell) .app-shell {
 .arc-launch {
   gap: 7px;
   padding: 10px 16px;
-  color: #251e16;
-  background: var(--arc-accent);
+  color: var(--brand-surface);
+  background: var(--brand-purple);
   border: 0;
   border-radius: 22px;
   font-size: 14px;
@@ -445,13 +421,13 @@ body:has(.arc-page, .account-shell) .app-shell {
 .arc-shelf-actions button,
 .arc-player-bar button,
 .arc-player-bar a {
-  color: var(--arc-ink);
+  color: var(--brand-text);
   display: grid;
   place-items: center;
   width: 36px;
   height: 36px;
-  background: #322f38;
-  border: 1px solid #48434d;
+  background: var(--brand-surface);
+  border: 1px solid var(--brand-border);
   border-radius: 50%;
 }
 .arc-shelf-actions button:disabled {
@@ -460,7 +436,7 @@ body:has(.arc-page, .account-shell) .app-shell {
 .arc-section-head a {
   gap: 5px;
   font-size: 13px;
-  color: var(--arc-muted);
+  color: var(--brand-muted);
   margin-right: 5px;
 }
 .arc-track {
@@ -484,7 +460,7 @@ body:has(.arc-page, .account-shell) .app-shell {
 .arc-note,
 .arc-info p,
 .arc-empty {
-  color: var(--arc-muted);
+  color: var(--brand-muted);
   line-height: 1.65;
 }
 .arc-empty {
@@ -492,8 +468,9 @@ body:has(.arc-page, .account-shell) .app-shell {
   align-items: center;
   gap: 12px;
   padding: 20px;
-  border: 1px dashed #4f4955;
+  border: 1px dashed var(--brand-border);
   border-radius: 12px;
+  background: var(--brand-surface);
 }
 .arc-directory {
   padding: 0;
@@ -507,18 +484,18 @@ body:has(.arc-page, .account-shell) .app-shell {
 }
 .arc-caption {
   font-size: 12px;
-  color: var(--arc-muted);
+  color: var(--brand-muted);
   margin-top: 6px;
 }
 .arc-crumb {
   gap: 6px;
-  color: var(--arc-muted);
+  color: var(--brand-muted);
   font-size: 13px;
   padding: 18px 0;
 }
 .arc-player {
-  background: #211e26;
-  border: 1px solid var(--arc-line);
+  background: var(--brand-surface);
+  border: 1px solid var(--brand-border);
   border-radius: 16px;
   overflow: hidden;
   scroll-margin-top: 76px;
@@ -573,7 +550,7 @@ body:has(.arc-page, .account-shell) .app-shell {
   justify-content: space-between;
   padding: 8px 14px;
   min-height: 48px;
-  color: #edeaf0;
+  color: var(--brand-text);
   font-size: 14px;
   font-weight: 700;
 }
@@ -593,13 +570,13 @@ body:has(.arc-page, .account-shell) .app-shell {
 .arc-player-message {
   padding: 24px;
   text-align: center;
-  color: var(--arc-ink);
+  color: var(--brand-text);
 }
 .arc-player:fullscreen,
 .arc-player.arc-expanded {
   border-radius: 0;
   overflow: auto;
-  background: #19181e;
+  background: var(--brand-canvas);
 }
 .arc-expanded {
   position: fixed;
@@ -610,7 +587,7 @@ body:has(.arc-page, .account-shell) .app-shell {
 .arc-expanded .arc-player-bar {
   position: sticky;
   bottom: 0;
-  background: #211e26;
+  background: var(--brand-surface);
   z-index: 4;
 }
 .arc-player:fullscreen iframe,
@@ -622,6 +599,10 @@ body:has(.arc-page, .account-shell) .app-shell {
   grid-template-columns: 1.15fr 1fr;
   gap: clamp(24px, 6vw, 80px);
   margin-top: 32px;
+  padding: clamp(18px, 3vw, 34px);
+  background: var(--brand-surface);
+  border: 1px solid var(--brand-border);
+  border-radius: 16px;
 }
 .arc-info h1 {
   font-size: clamp(32px, 4vw, 52px);
@@ -639,17 +620,17 @@ body:has(.arc-page, .account-shell) .app-shell {
 .arc-tags button {
   font-family: inherit;
   border: 0;
-  background: #322f37;
-  color: #e5dce5;
+  background: var(--brand-tint);
+  color: var(--brand-purple);
   padding: 5px 9px;
   border-radius: 8px;
   font-size: 12px;
 }
 .arc-info small {
-  color: var(--arc-muted);
+  color: var(--brand-muted);
 }
 .arc-guide > summary {
-  color: var(--arc-accent);
+  color: var(--brand-purple);
   cursor: pointer;
   font-weight: 650;
 }
@@ -660,19 +641,20 @@ body:has(.arc-page, .account-shell) .app-shell {
   color: inherit;
 }
 .arc-guide.arc-play-notes[open] {
-  color: var(--arc-muted);
+  color: var(--brand-muted);
 }
 .arc-detail > .arc-shelf {
   margin-bottom: 20px;
 }
-body:has(.arc-page, .account-shell) .site-footer {
-  color: #c3bec8;
-  border-color: #3a3740;
+.site-footer {
   grid-template-columns: 2fr 1fr 1fr;
+  background: var(--brand-surface);
+  border: 1px solid var(--brand-border);
+  border-radius: 16px;
+  padding: clamp(20px, 3vw, 36px);
+  margin-bottom: 20px;
 }
-body:has(.arc-page, .account-shell) .site-footer :is(p, a, span, strong) {
-  color: inherit;
-}
+
 
 @media (max-width: 800px) {
   .arc-wall {
@@ -698,14 +680,14 @@ body:has(.arc-page, .account-shell) .site-footer :is(p, a, span, strong) {
   }
   .arc-header :is(a, button) {
     min-height: 38px;
-    padding: 0 9px;
+    padding: 0 clamp(4px, calc(6vw - 18px), 9px);
     font-size: 13px;
   }
   .arc-header .arc-logo {
-    padding: 0 10px;
+    padding: 0 6px;
   }
   .arc-header .oeeco-wordmark {
-    font-size: 23px;
+    width: 72px;
   }
   .arc-header svg {
     display: none;
@@ -753,13 +735,13 @@ body:has(.arc-page, .account-shell) .site-footer :is(p, a, span, strong) {
     border-inline: 0;
     border-radius: 0;
   }
-  body:has(.arc-page, .account-shell) .site-footer {
+  .site-footer {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  body:has(.arc-page, .account-shell) .footer-links {
+  .site-footer .footer-links {
     min-width: 0;
   }
-  body:has(.arc-page, .account-shell) .footer-brand {
+  .site-footer .footer-brand {
     grid-column: 1/-1;
   }
 }
@@ -783,7 +765,7 @@ body:has(.arc-page, .account-shell) .site-footer :is(p, a, span, strong) {
     padding: 0 4px;
   }
   .arc-header .oeeco-wordmark {
-    font-size: 21px;
+    width: 56px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

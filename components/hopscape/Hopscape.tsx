@@ -352,7 +352,7 @@ export function Hopscape({ embedded = false }: { embedded?: boolean }) {
             else if(screenRef.current==="pause" || (screenRef.current==="settings" && returnTo.current==="pause")) show("pause");
             else home();
           }}>
-            <Wordmark />
+            <Wordmark reverse />
           </button>
           <div className={css.headerActions}>
             <span className={css.fragmentCount} title="Collected light fragments"><Sparkles size={16} aria-hidden="true" /> <span>{save.fragments}</span><span className={css.srOnly}> light fragments</span></span>

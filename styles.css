@@ -1,15 +1,17 @@
+@import "./app/brand.css";
+
 :root {
-  --ink: #18201d;
-  --muted: #64706c;
-  --soft: #f5f7f2;
-  --line: #dbe3dc;
-  --panel: #ffffff;
+  --ink: var(--brand-text);
+  --muted: var(--brand-muted);
+  --soft: var(--brand-canvas);
+  --line: var(--brand-border);
+  --panel: var(--brand-surface);
   --mint: #55d6a8;
   --blue: #3577f0;
   --rose: #f45d8f;
   --amber: #f4b43f;
-  --leaf: #0c7a55;
-  --shadow: 0 18px 54px rgba(24, 32, 29, 0.11);
+  --leaf: var(--brand-purple);
+  --shadow: var(--brand-shadow);
 }
 
 * {
@@ -24,9 +26,7 @@ body {
   margin: 0;
   min-width: 320px;
   color: var(--ink);
-  background:
-    linear-gradient(180deg, rgba(85, 214, 168, 0.16), rgba(255, 255, 255, 0) 280px),
-    var(--soft);
+  background: var(--brand-canvas);
   font-family:
     Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
     "Microsoft YaHei", sans-serif;
@@ -58,8 +58,8 @@ button {
   align-items: center;
   min-height: 72px;
   padding: 12px clamp(16px, 4vw, 44px);
-  border-bottom: 1px solid rgba(219, 227, 220, 0.86);
-  background: rgba(245, 247, 242, 0.9);
+  border-bottom: 1px solid var(--brand-border);
+  background: rgb(255 255 255 / 94%);
   backdrop-filter: blur(18px);
 }
 
@@ -71,9 +71,9 @@ button {
 }
 
 .brand-name {
-  font-size: 22px;
-  font-weight: 900;
-  letter-spacing: -.075em;
+  display: block;
+  width: 100px;
+  height: auto;
 }
 
 .search-shell {
@@ -836,7 +836,7 @@ button {
   }
 
   .brand-name {
-    font-size: 20px;
+    width: 84px;
   }
 
   .nav-links {

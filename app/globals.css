@@ -1,4 +1,22 @@
+@import "./brand.css";
+
 :root {
+  --ink: var(--brand-text);
+  --muted: var(--brand-muted);
+  --soft: var(--brand-canvas);
+  --line: var(--brand-border);
+  --panel: var(--brand-surface);
+  --paper: var(--brand-surface);
+  --mint: #55d6a8;
+  --blue: #3577f0;
+  --rose: #f45d8f;
+  --amber: #f4b43f;
+  --leaf: var(--brand-purple);
+  --shadow: var(--brand-shadow);
+}
+
+/* Legacy games consume these shared tokens inside their own rendering area. */
+.arc-player-content, .dodge-shell, .orbital-shell, .evo-shell {
   --ink: #18201d;
   --muted: #64706c;
   --soft: #f5f7f2;
@@ -25,9 +43,7 @@ body {
   margin: 0;
   min-width: 320px;
   color: var(--ink);
-  background:
-    linear-gradient(180deg, rgba(85, 214, 168, 0.16), rgba(255, 255, 255, 0) 280px),
-    var(--soft);
+  background: var(--brand-canvas);
   font-family:
     Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
     "Microsoft YaHei", sans-serif;
@@ -70,12 +86,6 @@ button {
   gap: 10px;
   justify-self: start;
   min-width: max-content;
-}
-
-.brand-name {
-  font-size: 22px;
-  font-weight: 900;
-  letter-spacing: 0;
 }
 
 .search-shell {
@@ -215,7 +225,7 @@ button {
 .surface {
   border: 1px solid var(--line);
   border-radius: 8px;
-  background: rgba(255, 255, 255, 0.78);
+  background: var(--panel);
   box-shadow: var(--shadow);
 }
 
@@ -434,8 +444,7 @@ button {
   align-items: end;
   padding: clamp(22px, 4vw, 34px);
   background:
-    linear-gradient(135deg, rgba(85, 214, 168, 0.13), rgba(53, 119, 240, 0.08)),
-    rgba(255, 255, 255, 0.86);
+    var(--panel);
 }
 
 .blog-featured > div,
@@ -447,9 +456,9 @@ button {
 .blog-category {
   width: max-content;
   max-width: 100%;
-  border: 1px solid rgba(12, 122, 85, 0.18);
+  border: 1px solid var(--brand-border);
   border-radius: 999px;
-  background: rgba(85, 214, 168, 0.14);
+  background: var(--brand-tint);
   color: var(--leaf);
   padding: 5px 9px;
   font-size: 12px;
@@ -515,7 +524,7 @@ button {
 }
 
 .blog-meta a:hover {
-  border-color: rgba(12, 122, 85, 0.42);
+  border-color: var(--brand-purple);
   color: var(--ink);
   background: #fff;
 }
@@ -715,14 +724,14 @@ button {
 .blog-context-card {
   display: grid;
   gap: 8px;
-  border: 1px solid rgba(12, 122, 85, 0.18);
+  border: 1px solid var(--brand-border);
   border-radius: 8px;
   background: rgba(255, 255, 255, 0.82);
   padding: 16px;
 }
 
 .blog-context-card:hover {
-  border-color: rgba(12, 122, 85, 0.42);
+  border-color: var(--brand-purple);
   background: #fff;
 }
 
@@ -762,11 +771,10 @@ button {
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 18px;
   align-items: center;
-  border: 1px solid rgba(12, 122, 85, 0.2);
+  border: 1px solid var(--brand-border);
   border-radius: 8px;
   background:
-    linear-gradient(135deg, rgba(85, 214, 168, 0.14), rgba(244, 180, 63, 0.1)),
-    #fff;
+    var(--panel);
   padding: 18px;
 }
 
@@ -882,9 +890,9 @@ button {
   display: inline-flex;
   align-items: center;
   min-height: 36px;
-  border: 1px solid rgba(12, 122, 85, 0.2);
+  border: 1px solid var(--brand-border);
   border-radius: 999px;
-  background: rgba(85, 214, 168, 0.12);
+  background: var(--brand-tint);
   color: var(--leaf);
   padding: 0 12px;
   font-size: 13px;
@@ -892,7 +900,7 @@ button {
 }
 
 .discovery-link-row a:hover {
-  border-color: rgba(12, 122, 85, 0.42);
+  border-color: var(--brand-purple);
   background: #fff;
   color: var(--ink);
 }
@@ -3159,20 +3167,20 @@ button {
   z-index: 80;
   display: grid;
   place-items: center;
-  background: rgba(24, 32, 29, 0.5);
-  padding: 20px;
+  background: rgb(37 29 45 / 32%);
+  padding: 74px 16px 16px;
 }
 
 .report-modal {
   display: grid;
   gap: 14px;
   width: min(100%, 560px);
-  max-height: min(720px, calc(100vh - 40px));
+  max-height: min(720px, calc(100dvh - 90px));
   overflow: auto;
   border: 1px solid var(--line);
   border-radius: 8px;
   background: #fff;
-  box-shadow: 0 24px 70px rgba(24, 32, 29, 0.28);
+  box-shadow: 0 24px 70px rgb(40 23 54 / 14%);
   padding: 18px;
 }
 
@@ -3198,9 +3206,9 @@ button {
 .report-modal-work {
   display: grid;
   gap: 4px;
-  border: 1px solid rgba(244, 180, 63, 0.36);
+  border: 1px solid var(--brand-border);
   border-radius: 8px;
-  background: rgba(244, 180, 63, 0.1);
+  background: var(--brand-canvas);
   padding: 12px;
 }
 
@@ -7580,10 +7588,6 @@ button {
     gap: 10px;
     padding: 10px 12px;
     overflow-x: clip;
-  }
-
-  .brand-name {
-    font-size: 20px;
   }
 
   .nav-links {

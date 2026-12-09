@@ -14,15 +14,11 @@ export function SiteHeader() {
           href="/"
           aria-label="oeeco home"
           className="arc-logo"
-          onClick={(event) => {
-            if (
-              pathname === "/" &&
-              !location.search &&
-              !event.metaKey &&
-              !event.ctrlKey
-            ) {
+          scroll={false}
+          onNavigate={(event) => {
+            window.scrollTo({ top: 0, behavior: "instant" });
+            if (pathname === "/" && !location.search) {
               event.preventDefault();
-              window.scrollTo({ top: 0, behavior: "instant" });
             }
           }}
         >

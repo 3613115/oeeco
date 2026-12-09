@@ -100,7 +100,7 @@ const oeecoStudio: Creator = {
   id: "oeeco-studio",
   name: "OEECO Studio",
   handle: "",
-  avatar: "/icon.svg",
+  avatar: "/icon.png",
   bio: "OEECO Studio designs original browser games. Its first release, Prism Relay, is a handcrafted optical puzzle about routing light through mirrors and prisms.",
   followers: "",
 };
