@@ -1,13 +1,9 @@
 import Link from "next/link";
-import { LittleHarbor } from "./LittleHarbor";
 import styles from "./little-harbor-work.module.css";
 
 export function LittleHarborWork({ instructions }: { instructions: string }) {
   return (
     <div className={styles.work}>
-      <section id="play-little-harbor" className={styles.player} aria-label="Play Little Harbor" tabIndex={-1}>
-        <LittleHarbor embedded />
-      </section>
 
       <article className={`surface ${styles.guide}`} aria-labelledby="little-harbor-guide">
         <h2 id="little-harbor-guide">Little Harbor player guide</h2>

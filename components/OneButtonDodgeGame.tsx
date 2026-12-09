@@ -1,5 +1,7 @@
 "use client";
 
+import { gameStarted } from "@/lib/game-history";
+
 import { Gauge, RotateCcw, Sparkles, Zap } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -466,6 +468,7 @@ export function OneButtonDodgeGame() {
     setTimeLeft(gameDuration);
     setGameMessage("Find the rhythm");
     setGameStatus("playing");
+    gameStarted("2945fae1-c5c1-4943-80a0-6534bbca3bcd");
     frameRef.current = window.requestAnimationFrame(loop);
   }, [loop, setGameMessage, setGameStatus, stopLoop]);
 

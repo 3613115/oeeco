@@ -1,13 +1,9 @@
 import Link from "next/link";
-import { PrismRelay } from "./PrismRelay";
 import styles from "./prism-relay-work.module.css";
 
 export function PrismRelayWork({ instructions }: { instructions: string }) {
   return (
     <div className={styles.work}>
-      <section id="play-prism-relay" className={styles.player} aria-label="Play Prism Relay" tabIndex={-1}>
-        <PrismRelay embedded />
-      </section>
       <div className={`surface ${styles.guide}`}>
         <nav className={styles.contents} aria-label="Prism Relay guide">
           <a href="#overview">Overview</a>

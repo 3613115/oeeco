@@ -1,0 +1,108 @@
+[
+  {
+    "id": "407db0b3-2fcb-44ce-a237-50831aa69ebe",
+    "title": "Collector",
+    "creatorId": "9e19fd63-b753-4cff-ba05-49247d34953b",
+    "creator": {
+      "id": "9e19fd63-b753-4cff-ba05-49247d34953b",
+      "name": "Creator",
+      "handle": "",
+      "avatar": "/assets/avatar-neo.png",
+      "bio": "oeeco creator",
+      "followers": "new creator"
+    },
+    "cover": "/assets/works/collector.webp",
+    "tags": [
+      "idle",
+      "clicker",
+      "upgrades",
+      "energy"
+    ],
+    "createdAt": "2026-06-11",
+    "summary": "Tap a glowing crystal to collect energy and spend it on click power and automatic production.",
+    "detail": "Click the crystal to earn Energy, then buy upgrades in the Upgrades tab. Progress is saved in your browser.",
+    "demoUrl": "https://3613115.github.io/Collector/",
+    "tool": "Codex",
+    "publishedAt": "2026-06-11"
+  },
+  {
+    "id": "8fcc2f29-d387-4a17-9ca9-872b4476a3b3",
+    "title": "Orbital Salvage",
+    "creatorId": "9e19fd63-b753-4cff-ba05-49247d34953b",
+    "creator": {
+      "id": "9e19fd63-b753-4cff-ba05-49247d34953b",
+      "name": "Creator",
+      "handle": "",
+      "avatar": "/assets/avatar-neo.png",
+      "bio": "oeeco creator",
+      "followers": "new creator"
+    },
+    "cover": "/assets/works/orbital-salvage.webp",
+    "tags": [
+      "space",
+      "physics",
+      "salvage",
+      "grappling",
+      "piloting"
+    ],
+    "createdAt": "2026-06-24",
+    "summary": "Pilot a spacecraft, grapple debris, and tow three salvage objects into a recovery ring.",
+    "detail": "Select Start run. W thrusts, A/D rotate, S brakes, E grapples, R reels, and X releases. Slow down in the recovery ring to bank cargo.",
+    "demoUrl": "https://oeeco.com/demos/orbital-salvage",
+    "tool": "Codex",
+    "publishedAt": "2026-06-24"
+  },
+  {
+    "id": "2945fae1-c5c1-4943-80a0-6534bbca3bcd",
+    "title": "One Button Dodge",
+    "creatorId": "9e19fd63-b753-4cff-ba05-49247d34953b",
+    "creator": {
+      "id": "9e19fd63-b753-4cff-ba05-49247d34953b",
+      "name": "Creator",
+      "handle": "",
+      "avatar": "/assets/avatar-neo.png",
+      "bio": "oeeco creator",
+      "followers": "new creator"
+    },
+    "cover": "/assets/works/one-button-dodge.webp",
+    "tags": [
+      "arcade",
+      "reflex",
+      "lane-switching",
+      "one-button"
+    ],
+    "createdAt": "2026-06-13",
+    "summary": "Switch between two lanes, dodge incoming blocks, and score points in a 30-second reflex game.",
+    "detail": "Select Start Run. Tap the play field or press Space or an arrow key to switch lanes.",
+    "demoUrl": "https://oeeco.com/demos/one-button-dodge",
+    "tool": "Codex, Next.js, React, Canvas",
+    "publishedAt": "2026-06-13"
+  },
+  {
+    "id": "7add86fa-5c55-463b-91d7-c0af374f0eb3",
+    "title": "Neon Drift Dodge",
+    "creatorId": "9e19fd63-b753-4cff-ba05-49247d34953b",
+    "creator": {
+      "id": "9e19fd63-b753-4cff-ba05-49247d34953b",
+      "name": "Creator",
+      "handle": "",
+      "avatar": "/assets/avatar-neo.png",
+      "bio": "oeeco creator",
+      "followers": "new creator"
+    },
+    "cover": "/assets/works/neon-drift-dodge.webp",
+    "tags": [
+      "arcade",
+      "survival",
+      "dodging",
+      "dash",
+      "power-ups"
+    ],
+    "createdAt": "2026-06-10",
+    "summary": "Steer through neon hazards, dash through gaps, and collect shields and speed boosts in an arcade survival game.",
+    "detail": "Select Start Run. Move with Left/Right or A/D, dash with Space, and pause with P.",
+    "demoUrl": "https://3613115.github.io/mini-game-demo/",
+    "tool": "Codex",
+    "publishedAt": "2026-06-10"
+  }
+]

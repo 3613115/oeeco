@@ -50,7 +50,7 @@ export default async function PlayPage({ params }: { params: Promise<{ id: strin
     notFound();
   }
 
-  if (work.nativeGame) redirect(`/works/${work.id}#play-${work.id}`);
+  if (work.category === "game") redirect(`/works/${work.id}#play-${work.id}`);
 
   await recordWorkEngagement(work.id, "try");
 

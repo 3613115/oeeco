@@ -28,6 +28,7 @@ export type Work = {
   shares: number;
   tool: string;
   createdAt: string;
+  publishedAt?: string;
   summary: string;
   detail: string;
   demoUrl?: string | null;

@@ -13,6 +13,17 @@ import {
 } from "@/lib/data";
 import { getSupabaseAdminClient, getSupabasePublicServerClient } from "@/lib/supabase-server";
 
+import previewCatalog from "./game-preview-catalog.json";
+
+// Public catalog snapshot for owner review when this checkout has no Supabase client settings.
+function localPreviewGames(): Work[] {
+  if (process.env.NODE_ENV !== "development") return [];
+  return previewCatalog.map(row => ({
+    ...row, type: "Game", category: "game", frame: "upload", comments: [],
+    views: 0, likes: 0, collections: 0, tryClicks: 0, demoOpens: 0, shares: 0,
+  }));
+}
+
 type WorkRow = {
   id: string;
   creator_id: string;
@@ -131,7 +142,7 @@ export async function getPublicCreator(creatorId: string) {
 
 export async function getPublishedWorks() {
   const supabase = getSupabasePublicServerClient();
-  if (!supabase) return [];
+  if (!supabase) return localPreviewGames();
 
   const { data, error } = await supabase
     .from("works")
@@ -150,7 +161,7 @@ export async function getPublicWork(id: string) {
   if (seed) return seed;
 
   const supabase = getSupabasePublicServerClient();
-  if (!supabase) return null;
+  if (!supabase) return localPreviewGames().find(game => game.id === id) ?? null;
 
   const { data, error } = await supabase
     .from("works")
@@ -408,6 +419,7 @@ async function hydrateWorks(rows: WorkRow[], useAdmin = false): Promise<Work[]> 
       shares: row.share_clicks_count || 0,
       tool: row.tool_stack || "Codex",
       createdAt: row.created_at.slice(0, 10),
+      publishedAt: row.last_reviewed_at ?? previewCatalog.find(game => game.id === row.id)?.publishedAt,
       summary: row.summary,
       detail: row.description || row.summary,
       demoUrl: row.demo_url,

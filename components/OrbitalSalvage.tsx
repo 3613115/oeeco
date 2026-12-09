@@ -1,5 +1,7 @@
 "use client";
 
+import { gameStarted } from "@/lib/game-history";
+
 import {
   Anchor,
   AlertTriangle,
@@ -422,6 +424,7 @@ export function OrbitalSalvage() {
 
   const startRun = useCallback(() => {
     setRunState("active");
+    gameStarted("8fcc2f29-d387-4a17-9ca9-872b4476a3b3");
     if (statusRef.current === "ready") setMessage("Contract live - lock first salvage target");
   }, []);
 

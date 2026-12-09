@@ -1,5 +1,7 @@
 "use client";
 
+import { gameStarted } from "@/lib/game-history";
+
 import { ArrowDown, ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, Clock3, Flag, Pause, Volume2, VolumeX, Wind } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type PointerEvent } from "react";
 import { follow, frame } from "@/lib/updraft/camera";
@@ -89,6 +91,7 @@ export function Updraft({ embedded = false }: { embedded?: boolean }) {
     setHud(emptyHud);
     updateProgress({ ...flight.progress, active: next });
     changeMode("playing");
+    gameStarted("updraft");
   }
 
   function toggleSound() {
@@ -250,6 +253,25 @@ export function Updraft({ embedded = false }: { embedded?: boolean }) {
   }, [audio, changeMode, flight, input, updateProgress]);
 
   const level = levels[index];
+  useEffect(() => {
+    if (!embedded) return;
+    const player = shell.current?.closest("[data-game-player]") ?? shell.current;
+    if (!player) return;
+    let pending = 0;
+    function leave() {
+      // Starting a flight replaces the focused menu button with the stage.
+      // Check where focus settled, including the shared player's controls.
+      cancelAnimationFrame(pending);
+      pending = requestAnimationFrame(() => {
+        if (flight.mode === "playing" && !player?.contains(document.activeElement)) changeMode("paused");
+      });
+    }
+    player.addEventListener("focusout", leave);
+    return () => {
+      cancelAnimationFrame(pending);
+      player.removeEventListener("focusout", leave);
+    };
+  }, [embedded, flight, changeMode]);
   const hint = level.hints[hud.hint];
   const result = progress.records[level.id];
   const last = index === levels.length - 1;
@@ -265,10 +287,7 @@ export function Updraft({ embedded = false }: { embedded?: boolean }) {
 
   return (
     <Root className={embedded ? `${styles.root} ${styles.embedded}` : styles.root} data-updraft="" data-view={mode}
-      ref={(node) => { shell.current = node; }}
-      onBlur={embedded ? (event) => {
-        if (flight.mode === "playing" && !event.currentTarget.contains(event.relatedTarget)) changeMode("paused");
-      } : undefined}>
+      ref={(node) => { shell.current = node; }}>
       <header className={styles.bar}>
         {menu || picking ? <div className={styles.brand}><span><Wind size={21} aria-hidden="true" /></span> OEECO <small>ORIGINALS</small></div> :
           <div className={styles.flightTitle}><span className={styles.levelNumber}>{String(index + 1).padStart(2, "0")}</span><Heading>{level.name}</Heading></div>}

@@ -1,13 +1,9 @@
 import Link from "next/link";
-import { Hopscape } from "./Hopscape";
 import styles from "./hopscape-work.module.css";
 
 export function HopscapeWork({ instructions }: { instructions: string }) {
   return (
     <div className={styles.work}>
-      <section id="play-hopscape" className={styles.player} aria-label="Play HOPSCAPE" tabIndex={-1}>
-        <Hopscape embedded />
-      </section>
 
       <article className={`surface ${styles.guide}`} aria-labelledby="hopscape-guide">
         <h2 id="hopscape-guide">HOPSCAPE player guide</h2>

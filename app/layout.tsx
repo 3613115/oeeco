@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import "./arcade.css";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteFrame, SiteOnly } from "@/components/SiteFrame";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -55,7 +56,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     description: siteDescription,
     potentialAction: {
       "@type": "SearchAction",
-      target: `${absoluteUrl("/")}?q={search_term_string}`,
+      target: `${absoluteUrl("/search")}?q={search_term_string}`,
       "query-input": "required name=search_term_string",
     },
   };

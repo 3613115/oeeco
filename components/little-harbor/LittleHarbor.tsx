@@ -1,5 +1,7 @@
 "use client";
 
+import { gameStarted } from "@/lib/game-history";
+
 import { Anchor, ArrowDownLeft, ArrowUpRight, Boxes, Check, ChevronRight, CircleDollarSign, ClipboardList,
   Clock3, Compass, Fish, Hammer, Layers, Menu, Mountain, Package, Pause, Play, Ship, Star, Volume2, VolumeX, Wheat, X } from "lucide-react";
 import { Fragment, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
@@ -354,6 +356,7 @@ export function LittleHarbor({ embedded = false }: { embedded?: boolean }) {
     setOverlay(null);
     setNotice("");
     setView("game");
+    gameStarted("little-harbor");
     if (sound) {
       audio.current ??= new HarborSound();
       audio.current.enable(volume / 100);

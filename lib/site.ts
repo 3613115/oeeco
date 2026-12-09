@@ -2,12 +2,12 @@ export const siteUrl = normalizeSiteUrl(process.env.NEXT_PUBLIC_SITE_URL || "htt
 
 export const siteName = "oeeco";
 
-export const siteTitle = "oeeco - Explore AI-Made Web Works";
+export const siteTitle = "OEECO Arcade | Free Browser Games";
 
 export const siteDescription =
-  "oeeco is a global gallery for AI-made games, web tools, interactive pages, and creative experiments.";
+  "Discover and play free browser games on OEECO. Explore new releases, find your next game and jump back into your last session.";
 
-export const defaultOgImage = "/assets/cover-fishing.png";
+export const defaultOgImage = "/assets/hopscape/cover.webp";
 
 export const googleSiteVerification = process.env.GOOGLE_SITE_VERIFICATION || undefined;
 

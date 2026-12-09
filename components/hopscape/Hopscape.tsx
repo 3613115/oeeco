@@ -1,5 +1,7 @@
 "use client";
 
+import { gameStarted } from "@/lib/game-history";
+
 import { ArrowLeft, ArrowRight, AudioLines, BookOpen, Check, ChevronRight, CircleHelp, Compass, Gauge, LockKeyhole, Moon, Mountain,
   Pause, Play, RotateCcw, Settings2, Sparkles, Star, Volume2, VolumeX, X } from "lucide-react";
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from "react";
@@ -113,6 +115,7 @@ export function Hopscape({ embedded = false }: { embedded?: boolean }) {
     setStats({...run.stats});
     setActive({level:run.level,seed:run.seed,name:run.name,world:run.world});
     show("play");
+    gameStarted("hopscape");
     requestAnimationFrame(()=>stage.current?.focus({preventScroll:true}));
   }
 

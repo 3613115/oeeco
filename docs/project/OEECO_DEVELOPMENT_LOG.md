@@ -14,11 +14,11 @@
 | Item | Current state |
 | --- | --- |
 | Product direction | Browser-game platform. The core direction is recorded in the [product and design plan](../product/OEECO_PLATFORM_CORE_PRODUCT_AND_DESIGN_PLAN.md). |
-| Existing production site | Production was unchanged by the documentation integration. The redesign remains planned. |
-| Current milestone | Both continuity documents are integrated under `docs/product/` and `docs/project/`. |
+| Existing production site | Game Platform V1 is available for local review. The production site still serves the prior release. |
+| Current milestone | Eight games share the arcade discovery and player experience, with recorded MP4 previews and guest play. |
 | Latest product decision | Poki-inspired game discovery, OEECO identity, dynamic game previews, and one shared game-page framework. |
-| Current blockers | None for documentation initialization. |
-| Next intended step | Use the plan and update this log as meaningful OEECO work is completed. |
+| Current blockers | Local OAuth callback verification requires Supabase public client settings. Two external games do not report confirmed starts. |
+| Next intended step | Owner review of the local arcade and screenshots. Shared production rankings require the additive SQL setup before launch. |
 
 **Snapshot accuracy rule:** Update this section whenever the project's
 actual state changes. Do not describe work as committed, deployed, or
@@ -140,6 +140,16 @@ Do not create an archive before it is needed.
 -   **Verification:** The plan matches the attachment byte for byte. This log retains the original decision record. Git checks passed for the two documentation files.
 -   **Delivery:** `COMMITTED` locally on `main`. No code changes or production deployment.
 -   **Remaining / next:** No initialization work remains. The redesigned platform is future work.
+
+### 2026-12-09 --- Game Platform V1 local review
+
+**Status:** `PASS WITH GAPS`
+
+-   **Result:** Added game-only discovery, publication-date ordering, keyword search, eight gameplay MP4s and a shared player at the existing game URLs. The player preserves game saves and guides.
+-   **Tracking:** Six games report explicit starts. Guest history persists in the browser. Most Played counts one start per browser, game and UTC day. Local review uses a separate store.
+-   **Verification:** Chrome opened all eight players at 1280, 390 and 320px. Browser playtests covered controls, reload, fullscreen, touch, history, ranking, duplicate starts, preview fallback, canonical URLs and sitemap entries. The optimized Next.js build passed. [Review screenshots](../game-platform-v1/)
+-   **Delivery:** Local owner review only. No push, production deployment, database migration or ad activation.
+-   **Remaining:** Collector and Neon Drift Dodge require a confirmed start signal from their external frames for history and rankings. The existing public login reached Google. The local OAuth callback still needs configured credentials. The proposed production statistics schema is in `supabase/game-starts.sql`.
 
 ------------------------------------------------------------------------
 

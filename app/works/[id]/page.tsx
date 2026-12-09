@@ -6,14 +6,7 @@ import { notFound } from "next/navigation";
 import { TrackedExternalLink } from "@/components/TrackedExternalLink";
 import { WorkReportButton } from "@/components/WorkReportButton";
 import { WorkShareButton } from "@/components/WorkShareButton";
-import { PrismRelayWork } from "@/components/prism-relay/PrismRelayWork";
-import prismStyles from "@/components/prism-relay/prism-relay-work.module.css";
-import { UpdraftWork } from "@/components/updraft/UpdraftWork";
-import updraftStyles from "@/components/updraft/updraft-work.module.css";
-import { LittleHarborWork } from "@/components/little-harbor/LittleHarborWork";
-import harborStyles from "@/components/little-harbor/little-harbor-work.module.css";
-import { HopscapeWork } from "@/components/hopscape/HopscapeWork";
-import hopscapeStyles from "@/components/hopscape/hopscape-work.module.css";
+import { GamePage } from "@/components/arcade/GamePage";
 import { formatNumber, getWorkCreator, works, type Work } from "@/lib/data";
 import { tagToSlug } from "@/lib/discovery";
 import { getRunnerPolicy } from "@/lib/play-runner";
@@ -101,6 +94,7 @@ export default async function WorkDetailPage({ params }: { params: Promise<{ id:
   }
 
   if (!work.nativeGame) await recordWorkEngagement(work.id, "view");
+  if (work.category === "game") return <GamePage work={work} />;
 
   const creator = getWorkCreator(work);
   const runnerPolicy = getRunnerPolicy(work.demoUrl);
@@ -108,15 +102,8 @@ export default async function WorkDetailPage({ params }: { params: Promise<{ id:
   const summary = work.summary.trim();
   const instructions = work.detail.trim();
   const hasSeparateInstructions = Boolean(summary && instructions && summary !== instructions);
-  const howToHeading = work.category === "game" ? "How to play" : work.category === "tool" ? "How to use it" : "How to explore it";
+  const howToHeading = work.category === "tool" ? "How to use it" : "How to explore it";
   const shareUrl = absoluteUrl(`/works/${work.id}`);
-  const nativeDetailStyles = {
-    "prism-relay": prismStyles.detail,
-    updraft: updraftStyles.detail,
-    "little-harbor": harborStyles.detail,
-    hopscape: hopscapeStyles.detail,
-  };
-  const detailStyles = work.nativeGame ? nativeDetailStyles[work.nativeGame] : "";
   const workJsonLd = {
     "@context": "https://schema.org",
     "@type": ["CreativeWork", "WebApplication"],
@@ -166,7 +153,7 @@ export default async function WorkDetailPage({ params }: { params: Promise<{ id:
   };
 
   return (
-    <section className={`detail-grid ${detailStyles}`.trim()}>
+    <section className="detail-grid">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(workJsonLd).replace(/</g, "\\u003c") }}
@@ -233,11 +220,6 @@ export default async function WorkDetailPage({ params }: { params: Promise<{ id:
           </div>
         </div>
       </article>
-
-      {work.nativeGame === "prism-relay" && <PrismRelayWork instructions={instructions} />}
-      {work.nativeGame === "updraft" && <UpdraftWork instructions={instructions} />}
-      {work.nativeGame === "little-harbor" && <LittleHarborWork instructions={instructions} />}
-      {work.nativeGame === "hopscape" && <HopscapeWork instructions={instructions} />}
 
       <aside className="surface side-panel">
         <div className="report-panel">

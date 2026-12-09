@@ -1,13 +1,9 @@
 import Link from "next/link";
-import { Updraft } from "./Updraft";
 import styles from "./updraft-work.module.css";
 
 export function UpdraftWork({ instructions }: { instructions: string }) {
   return (
     <div className={styles.work}>
-      <section id="play-updraft" className={styles.player} aria-label="Play UPDRAFT" tabIndex={-1}>
-        <Updraft embedded />
-      </section>
 
       <article className={`surface ${styles.guide}`} aria-label="UPDRAFT guide">
         <nav className={styles.links} aria-label="UPDRAFT guide contents">

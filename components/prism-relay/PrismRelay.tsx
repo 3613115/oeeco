@@ -1,5 +1,7 @@
 "use client";
 
+import { gameStarted } from "@/lib/game-history";
+
 import { ArrowLeft, ArrowRight, Lightbulb, RotateCcw, Undo2, Volume2, VolumeX } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { chapterOf, chapters, levels } from "@/lib/prism-relay/levels";
@@ -135,10 +137,15 @@ export function PrismRelay({ embedded = false }: { embedded?: boolean }) {
 
   useEffect(() => () => { void audio.current?.close().catch(() => {}); }, []);
 
+  function enterPuzzle() {
+    setView("playing");
+    gameStarted("prism-relay");
+  }
+
   function open(index: number, restart = false) {
     if (!isUnlocked(index, session)) return;
     setSession((current) => !restart && current?.level === index ? current : openLevel(index, current ?? undefined));
-    setView("playing");
+    enterPuzzle();
   }
 
   function showMenu() {
@@ -202,7 +209,7 @@ export function PrismRelay({ embedded = false }: { embedded?: boolean }) {
                 <Heading ref={menuTitle} tabIndex={-1}>Prism<br />Relay<span>.</span></Heading>
                 <p className={styles.tagline}>Restore the Light. Solve the Path.</p>
                 <div className={styles.menuActions}>
-                  {continueGame && <button type="button" className={styles.primary} onClick={() => setView("playing")}>Continue Game <ArrowRight size={18} aria-hidden="true" /></button>}
+                  {continueGame && <button type="button" className={styles.primary} onClick={enterPuzzle}>Continue Game <ArrowRight size={18} aria-hidden="true" /></button>}
                   <button type="button" className={continueGame ? styles.secondary : styles.primary} disabled={!ready} onClick={() => open(0, true)}>
                     Start Game {!continueGame && <ArrowRight size={18} aria-hidden="true" />}
                   </button>
