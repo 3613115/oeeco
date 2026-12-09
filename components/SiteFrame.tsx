@@ -1,6 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
+import { GameSearchProvider } from "./arcade/GameSearch";
 import type { ReactNode } from "react";
 
 function useStandalonePreview() {
@@ -19,5 +20,5 @@ export function SiteFrame({ children, header, footer }: {
   footer: ReactNode;
 }) {
   if (useStandalonePreview()) return children;
-  return <>{header}<main className="app-shell">{children}</main>{footer}</>;
+  return <GameSearchProvider>{header}<main className="app-shell">{children}</main>{footer}</GameSearchProvider>;
 }

@@ -1,9 +1,10 @@
 import Link from "next/link";
+import { Wordmark } from "./Wordmark";
+import { SearchTrigger } from "./arcade/GameSearch";
 
 const platformLinks = [
   ["Explore", "/"],
   ["Latest", "/latest"],
-  ["Search", "/search"],
   ["Most Played", "/rank"],
   ["Blog", "/blog"],
   ["Case Studies", "/blog/topics/case-studies"],
@@ -29,8 +30,7 @@ export function SiteFooter() {
     <footer className="site-footer">
       <div className="footer-brand">
         <Link className="brand" href="/" aria-label="oeeco home">
-          <span className="brand-mark">oe</span>
-          <span className="brand-name">oeeco</span>
+          <Wordmark />
         </Link>
         <p>Free browser games from OEECO and independent creators.</p>
         <div className="footer-legal">
@@ -41,6 +41,7 @@ export function SiteFooter() {
 
       <nav className="footer-links" aria-label="Platform links">
         <span>Platform</span>
+        <SearchTrigger>Search</SearchTrigger>
         {platformLinks.map(([label, href]) => (
           <Link href={href} key={href}>
             {label}

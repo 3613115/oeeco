@@ -1,5 +1,7 @@
 "use client";
 
+import { Wordmark } from "@/components/Wordmark";
+
 import { gameStarted } from "@/lib/game-history";
 
 import { ArrowLeft, ArrowRight, Lightbulb, RotateCcw, Undo2, Volume2, VolumeX } from "lucide-react";
@@ -182,7 +184,7 @@ export function PrismRelay({ embedded = false }: { embedded?: boolean }) {
               <ArrowLeft size={16} aria-hidden="true" /> {backToPuzzle ? "Puzzle" : "Menu"}
             </button>
           )}
-          <span className={styles.wordmark}><PrismEmblem small /> {view === "menu" ? "OEECO Games" : "Prism Relay"}</span>
+          <span className={styles.wordmark}>{view === "menu" ? <Wordmark /> : <><PrismEmblem small /> Prism Relay</>}</span>
           <button type="button" className={styles.sound} aria-label="Sound" aria-pressed={sound} disabled={!ready} onClick={toggleSound}>
             {sound ? <Volume2 size={17} aria-hidden="true" /> : <VolumeX size={17} aria-hidden="true" />}
             <span>Sound <span>{sound ? "on" : "off"}</span></span>

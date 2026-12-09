@@ -1,4 +1,3 @@
-import { Search } from "lucide-react";
 import { GamePreviewCard } from "./GamePreviewCard";
 import { RankingEmpty } from "./Discovery";
 import type { GameCardData } from "@/lib/game-catalog";
@@ -6,12 +5,10 @@ import type { GameCardData } from "@/lib/game-catalog";
 export function Directory({
   title,
   games,
-  query,
   ranking = false,
 }: {
   title: string;
   games: GameCardData[];
-  query?: string;
   ranking?: boolean;
 }) {
   return (
@@ -22,20 +19,6 @@ export function Directory({
           <span>.</span>
         </h1>
       </div>
-      {query !== undefined && (
-        <form action="/search" className="arc-search">
-          <Search size={20} />
-          <input
-            autoFocus
-            name="q"
-            type="search"
-            aria-label="Game name or keyword"
-            defaultValue={query}
-            placeholder="Game name or keyword"
-          />
-          <button>Search</button>
-        </form>
-      )}
       {ranking && (
         <p className="arc-note">
           Ranked by recorded game starts. Each browser counts once per game per
@@ -49,7 +32,7 @@ export function Directory({
               <GamePreviewCard game={game} />
               <div className="arc-caption">
                 {ranking && <b>#{index + 1}</b>}
-                {query === undefined && !ranking && game.publishedAt && (
+                {!ranking && game.publishedAt && (
                   <time dateTime={game.publishedAt}>
                     {new Intl.DateTimeFormat("en-US", {
                       dateStyle: "medium",
@@ -71,7 +54,7 @@ export function Directory({
         <RankingEmpty />
       ) : (
         <p className="arc-note">
-          {query ? "No games match this search." : "No games available yet."}
+          No games available yet.
         </p>
       )}
     </div>

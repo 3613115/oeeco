@@ -1,6 +1,7 @@
 "use client";
 
 import type { User } from "@supabase/supabase-js";
+import { Wordmark } from "./Wordmark";
 import {
   BarChart3,
   CheckCircle2,
@@ -563,22 +564,23 @@ export function AccountClient() {
 
   if (!supabase || !isSupabaseConfigured) {
     return (
-      <section className="account-shell surface">
-        <span className="section-kicker">Creator Account</span>
-        <h1 className="page-title">Account environment required</h1>
-        <p>Add Supabase public environment variables to enable creator login and submission tracking.</p>
+      <section className="account-shell account-entry surface">
+        <Wordmark />
+        <h1 className="page-title">Account</h1>
+        <p>Google sign-in is unavailable in this environment. You can still play as a guest.</p>
+        <Link className="solid-button" href="/">Browse games</Link>
       </section>
     );
   }
 
   if (!user) {
     return (
-      <section className="account-shell surface">
+      <section className="account-shell account-entry surface">
         <div className="account-heading">
           <div>
-            <span className="section-kicker">Creator Account</span>
-            <h1 className="page-title">Sign in to track your work</h1>
-            <p>Use the same email you submit with to see review status, public links, and playable demos.</p>
+            <Wordmark />
+            <h1 className="page-title">Sign in</h1>
+            <p>Sign in to manage your profile and submissions.</p>
           </div>
         </div>
 
@@ -624,7 +626,7 @@ export function AccountClient() {
     <section className="account-shell surface">
       <div className="account-heading">
         <div>
-          <span className="section-kicker">Creator Account</span>
+          <Wordmark />
           <h1 className="page-title">My submissions</h1>
           <p>{user.email}</p>
         </div>

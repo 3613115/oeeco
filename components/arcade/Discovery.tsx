@@ -4,7 +4,6 @@ import {
   ArrowRight,
   ChevronLeft,
   ChevronRight,
-  Gamepad2,
   Trophy,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -35,15 +34,9 @@ export function GameWall({ games }: { games: GameCardData[] }) {
   const recent = games.find((game) => game.id === last);
   const hero = recent ?? games[0];
   return (
-    <section aria-labelledby="arcade-title">
-      <div className="arc-title-row">
-        <h1 id="arcade-title">
-          The arcade<span>.</span>
-        </h1>
-        <span className="arc-count">
-          <Gamepad2 size={18} />
-          {games.length} games
-        </span>
+    <section className="arc-opening" aria-labelledby="arcade-title">
+      <div className="arc-section-head">
+        <h1 id="arcade-title">{recent ? "Last Played" : "Play a game"}</h1>
       </div>
       {hero && (
         <div className="arc-wall">

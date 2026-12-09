@@ -3,7 +3,6 @@ import dynamic from "next/dynamic";
 import { Component, type ReactNode, useEffect, useRef, useState } from "react";
 import {
   ExternalLink,
-  Gamepad2,
   Maximize2,
   Minimize2,
   Play,
@@ -229,10 +228,7 @@ export function GamePlayer({
         )}
       </div>
       <div className="arc-player-bar">
-        <span>
-          <Gamepad2 size={18} />
-          {title}
-        </span>
+        <span>{title}</span>
         <div>
           {url && !Native && !orbital && !dodge && (
             <a

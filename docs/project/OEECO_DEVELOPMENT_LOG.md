@@ -15,8 +15,8 @@
 | --- | --- |
 | Product direction | Browser-game platform. The core direction is recorded in the [product and design plan](../product/OEECO_PLATFORM_CORE_PRODUCT_AND_DESIGN_PLAN.md). |
 | Existing production site | Game Platform V1 is available for local review. The production site still serves the prior release. |
-| Current milestone | Eight games share the arcade discovery and player experience, with recorded MP4 previews and guest play. |
-| Latest product decision | Poki-inspired game discovery, OEECO identity, dynamic game previews, and one shared game-page framework. |
+| Current milestone | The local arcade has a centered floating navigation bar, in-page game search, and eight shared game pages with MP4 previews and guest play. |
+| Latest product decision | Use the lowercase `oeeco` wordmark. The homepage features the last game played, or a playable fallback for new visitors, followed by Latest and Most Played. |
 | Current blockers | Local OAuth callback verification requires Supabase public client settings. Two external games do not report confirmed starts. |
 | Next intended step | Owner review of the local arcade and screenshots. Shared production rankings require the additive SQL setup before launch. |
 
@@ -150,6 +150,15 @@ Do not create an archive before it is needed.
 -   **Verification:** Chrome opened all eight players at 1280, 390 and 320px. Browser playtests covered controls, reload, fullscreen, touch, history, ranking, duplicate starts, preview fallback, canonical URLs and sitemap entries. The optimized Next.js build passed. [Review screenshots](../game-platform-v1/)
 -   **Delivery:** Local owner review only. No push, production deployment, database migration or ad activation.
 -   **Remaining:** Collector and Neon Drift Dodge require a confirmed start signal from their external frames for history and rankings. The existing public login reached Google. The local OAuth callback still needs configured credentials. The proposed production statistics schema is in `supabase/game-starts.sql`.
+
+### 2026-12-09 --- Homepage, navigation and brand correction
+
+**Status:** `PASS WITH GAPS`
+
+-   **Result:** Unified the lowercase wordmark across the site, simplified the home headings and tile overlays, and restyled Account. The floating navigation, footer and game tags open the same searchable game grid. Old search bookmarks retain their keywords.
+-   **Browser verification:** At 1280, 390 and 320px, checked sticky navigation, keyboard and touch search, guest Account, and all eight players. All eight hover videos played on desktop. Prism Relay progress and Last Played survived navigation and reload. [Review screenshots](../game-platform-v1/brand-correction/)
+-   **Checks:** All eight legacy play links resolved to their game pages. TypeScript, the optimized Next.js build and all 96 tests across the four native games passed.
+-   **Delivery:** Local owner review. Not deployed. No database migration. The existing Google sign-in flow still needs local public Supabase settings for an end-to-end callback check.
 
 ------------------------------------------------------------------------
 

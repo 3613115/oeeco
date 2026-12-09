@@ -70,24 +70,10 @@ button {
   min-width: max-content;
 }
 
-.brand-mark {
-  display: grid;
-  width: 40px;
-  height: 40px;
-  place-items: center;
-  border: 2px solid var(--ink);
-  border-radius: 8px;
-  background: var(--mint);
-  font-size: 15px;
-  font-weight: 900;
-  letter-spacing: 0;
-  box-shadow: 4px 4px 0 var(--ink);
-}
-
 .brand-name {
   font-size: 22px;
   font-weight: 900;
-  letter-spacing: 0;
+  letter-spacing: -.075em;
 }
 
 .search-shell {

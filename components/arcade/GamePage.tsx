@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SearchTrigger } from "./GameSearch";
 import { ChevronRight } from "lucide-react";
 import { getWorkCreator, type Work } from "@/lib/data";
 import { asGame, gameCatalog } from "@/lib/game-catalog";
@@ -74,9 +75,9 @@ export async function GamePage({ work }: { work: Work }) {
           <p>{work.summary}</p>
           <div className="arc-tags">
             {game.tags.map((tag) => (
-              <Link key={tag} href={`/search?q=${encodeURIComponent(tag)}`}>
+              <SearchTrigger key={tag} query={tag}>
                 {tag}
-              </Link>
+              </SearchTrigger>
             ))}
           </div>
           <small>

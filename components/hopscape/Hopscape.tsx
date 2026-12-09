@@ -1,5 +1,7 @@
 "use client";
 
+import { Wordmark } from "@/components/Wordmark";
+
 import { gameStarted } from "@/lib/game-history";
 
 import { ArrowLeft, ArrowRight, AudioLines, BookOpen, Check, ChevronRight, CircleHelp, Compass, Gauge, LockKeyhole, Moon, Mountain,
@@ -20,7 +22,6 @@ type Screen = "home" | "worlds" | "levels" | "collection" | "endless" | "setting
 type Hold = { input: "key" | number; time: number };
 type Result = { stats: Stats; won: boolean; best: number; miss: Miss | null; level: number; seed: number };
 const numeral = new Intl.NumberFormat("en-US");
-const mark = "/assets/hopscape/lantern-mark.svg";
 const worldIcons = { garden: Moon, town: Compass, shrine: Mountain };
 const missText = { short: "Too short", long: "Too far", faded: "The stone faded" };
 const coaching = { short: "Hold a little longer before releasing.", long: "Release a little earlier on the next try.", faded: "Start charging when the meter says Ready to charge." };
@@ -351,9 +352,7 @@ export function Hopscape({ embedded = false }: { embedded?: boolean }) {
             else if(screenRef.current==="pause" || (screenRef.current==="settings" && returnTo.current==="pause")) show("pause");
             else home();
           }}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={mark} alt="" width={38} height={38} />
-            <span>OEECO<small>ORIGINALS</small></span>
+            <Wordmark />
           </button>
           <div className={css.headerActions}>
             <span className={css.fragmentCount} title="Collected light fragments"><Sparkles size={16} aria-hidden="true" /> <span>{save.fragments}</span><span className={css.srOnly}> light fragments</span></span>

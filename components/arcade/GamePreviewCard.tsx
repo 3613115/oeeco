@@ -1,7 +1,6 @@
 "use client";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { History, Play } from "lucide-react";
 import type { GameCardData } from "@/lib/game-catalog";
 
 let stopCurrent: (() => void) | undefined;
@@ -11,8 +10,10 @@ const previewMedia =
 export function GamePreviewCard({
   game,
   feature,
+  onNavigate,
 }: {
   game: GameCardData;
+  onNavigate?: () => void;
   feature?: "last" | "first";
 }) {
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -45,6 +46,7 @@ export function GamePreviewCard({
     <Link
       href={`/works/${game.id}`}
       prefetch={false}
+      onNavigate={onNavigate}
       aria-label={`${feature === "last" ? "Last played: " : ""}${game.title}`}
       className={feature ? "arc-card arc-feature" : "arc-card"}
       onPointerEnter={(event) => {
@@ -81,30 +83,7 @@ export function GamePreviewCard({
           onError={stop}
         />
       )}
-      {feature ? (
-        <>
-          <span className="arc-feature-tag">
-            {feature === "last" ? (
-              <>
-                <History size={14} /> Last played
-              </>
-            ) : (
-              <>
-                <Play size={12} fill="currentColor" /> Start here
-              </>
-            )}
-          </span>
-          <span className="arc-feature-copy">
-            <strong>{game.title}</strong>
-            <span className="arc-feature-action">
-              <Play size={14} fill="currentColor" />
-              {feature === "last" ? "Play again" : "Play game"}
-            </span>
-          </span>
-        </>
-      ) : (
-        <span className="arc-card-title">{game.title}</span>
-      )}
+      <span className="arc-card-title">{game.title}</span>
     </Link>
   );
 }

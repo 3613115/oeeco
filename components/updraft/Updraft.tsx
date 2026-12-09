@@ -1,5 +1,7 @@
 "use client";
 
+import { Wordmark } from "@/components/Wordmark";
+
 import { gameStarted } from "@/lib/game-history";
 
 import { ArrowDown, ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, Clock3, Flag, Pause, Volume2, VolumeX, Wind } from "lucide-react";
@@ -289,7 +291,7 @@ export function Updraft({ embedded = false }: { embedded?: boolean }) {
     <Root className={embedded ? `${styles.root} ${styles.embedded}` : styles.root} data-updraft="" data-view={mode}
       ref={(node) => { shell.current = node; }}>
       <header className={styles.bar}>
-        {menu || picking ? <div className={styles.brand}><span><Wind size={21} aria-hidden="true" /></span> OEECO <small>ORIGINALS</small></div> :
+        {menu || picking ? <div className={styles.brand}><Wordmark /></div> :
           <div className={styles.flightTitle}><span className={styles.levelNumber}>{String(index + 1).padStart(2, "0")}</span><Heading>{level.name}</Heading></div>}
         {menu || picking ? <SoundButton enabled={progress.sound} onClick={toggleSound} /> :
           <div className={styles.hud}>

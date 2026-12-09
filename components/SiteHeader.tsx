@@ -1,7 +1,9 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Gamepad2, Search, UserRound } from "lucide-react";
+import { Wordmark } from "./Wordmark";
+import { SearchTrigger } from "./arcade/GameSearch";
+import { Search, UserRound } from "lucide-react";
 
 export function SiteHeader() {
   const pathname = usePathname();
@@ -10,7 +12,7 @@ export function SiteHeader() {
       <nav aria-label="Main navigation">
         <Link
           href="/"
-          aria-label="OEECO home"
+          aria-label="oeeco home"
           className="arc-logo"
           onClick={(event) => {
             if (
@@ -24,8 +26,7 @@ export function SiteHeader() {
             }
           }}
         >
-          <Gamepad2 aria-hidden="true" />
-          <b>oeeco</b>
+          <Wordmark />
         </Link>
         <Link
           href="/latest"
@@ -39,19 +40,15 @@ export function SiteHeader() {
         >
           Most Played
         </Link>
-        <Link
-          href="/search"
-          className="arc-nav-search"
-          aria-label="Search games"
-          aria-current={pathname === "/search" ? "page" : undefined}
-        >
+        <SearchTrigger className="arc-nav-search">
           <Search size={18} />
           <span>Search</span>
-        </Link>
+        </SearchTrigger>
         <Link
           href="/account"
           className="arc-account"
-          aria-label="User account and login"
+          aria-current={pathname === "/account" ? "page" : undefined}
+          aria-label="Account"
         >
           <UserRound size={18} />
           <span>Account</span>
