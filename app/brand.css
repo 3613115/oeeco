@@ -1,10 +1,10 @@
 :root {
   --brand-purple: #3e016b;
-  --brand-canvas: #f6f3fa;
+  --brand-canvas: #f3f0f7;
   --brand-surface: #fff;
   --brand-text: #251d2d;
   --brand-muted: #665f6e;
-  --brand-border: #ded8e5;
+  --brand-border: #ded7e8;
   --brand-tint: #efe8f5;
   --brand-shadow: 0 4px 18px rgb(49 26 67 / 8%);
 }

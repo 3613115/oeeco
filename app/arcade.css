@@ -13,7 +13,7 @@ body:has(.arc-page, .account-shell) .app-shell {
   padding: 5px 9px;
   border: 1px solid var(--brand-border);
   border-radius: 999px;
-  background: rgb(255 255 255 / 95%);
+  background: var(--brand-surface);
   backdrop-filter: blur(16px);
   box-shadow: var(--brand-shadow);
 }

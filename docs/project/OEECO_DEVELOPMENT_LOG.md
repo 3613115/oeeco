@@ -16,7 +16,7 @@
 | Product direction | Browser-game platform. The core direction is recorded in the [product and design plan](../product/OEECO_PLATFORM_CORE_PRODUCT_AND_DESIGN_PLAN.md). |
 | Existing production site | Game Platform V1 is available for local review. The production site still serves the prior release. |
 | Current milestone | The local arcade uses the official purple wordmark and light theme across discovery, search, Account and all eight shared game pages. |
-| Latest product decision | Use the Owner-supplied letterforms, a lavender-gray canvas, white surfaces and a floating white navigation capsule. The games retain their own visuals. |
+| Latest product decision | Use the Owner-supplied letterforms, a `#F3F0F7` canvas, white surfaces and `#DED7E8` dividers. The games retain their own visuals. |
 | Current blockers | Local OAuth callback verification requires Supabase public client settings. Two external games do not report confirmed starts. |
 | Next intended step | Owner review of the local arcade and screenshots. Shared production rankings require the additive SQL setup before launch. |
 
@@ -169,6 +169,12 @@ Do not create an archive before it is needed.
 -   **Verification:** Chrome checked the eight game routes at 1280, 390 and 320px, all eight desktop video previews, keyboard and touch search, navigation, favicon loading, guest Account and saved Prism Relay progress after reload. TypeScript, the optimized build and all 96 native-game tests passed. [Screenshots](../game-platform-v1/light-theme/)
 -   **Delivery:** Local commit `Adopt the official oeeco wordmark and light platform theme` on `main`, based on `31e9dc5`. Not deployed.
 -   **Open:** Local Google sign-in still needs public Supabase settings for a callback test. Before and after this change, the readiness script expected older copy on About and Latest, and the public-quality script flagged the text length of Latest and Most Played.
+
+### 2026-12-09 --- Softer platform background
+
+-   **Result:** Changed the shared canvas to `#F3F0F7` and dividers to `#DED7E8`. The floating navigation now uses the same white surface as cards and search.
+-   **Verification:** Chrome confirmed the colors and viewport fit at 1280, 390 and 320px on Home, Latest, Most Played, Search, Account and the Prism Relay detail page.
+-   **Delivery:** Local preview and commit. Not deployed.
 
 ------------------------------------------------------------------------
 
