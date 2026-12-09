@@ -1,0 +1,28 @@
+.detail > :global(.side-panel) { grid-column: 2; grid-row: 1; }
+.detail > :global(.detail-hero) > img { height: auto; }
+.work { --harbor-page-offset: 86px; display: grid; grid-column: 1 / -1; min-width: 0; gap: 24px; }
+.player { min-width: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 8px; }
+.player, .player > [data-little-harbor], .guide section { scroll-margin-top: var(--harbor-page-offset); }
+.player > [data-little-harbor] { min-height: 0; }
+.guide { min-width: 0; padding: clamp(16px, 4vw, 42px); }
+.guide section { max-width: 72ch; margin-block: 24px; }
+.guide h2, .guide h3 { margin: 0 0 10px; }
+.guide h2 { font-size: clamp(1.35rem, 3vw, 1.7rem); }
+.guide p, .guide li, .guide dd { color: var(--muted); line-height: 1.65; }
+.guide p, .guide dl { margin: 0 0 10px; }
+.guide ol { padding-left: 22px; }
+.guide li + li, .guide dl div + div { margin-top: 8px; }
+.guide dt { font-weight: 720; }
+.guide dd { margin: 0; }
+.links { display: flex; flex-wrap: wrap; gap: 0 20px; }
+.links a { display: inline-flex; align-items: center; min-height: 44px; color: var(--leaf); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+
+@media (max-width: 980px) {
+  .detail > :global(.side-panel) { grid-column: auto; grid-row: auto; }
+  .work { --harbor-page-offset: 145px; }
+}
+
+@media (max-width: 720px) {
+  :global(body):has(.work) > :global(.topbar) { position: static; }
+  .work { --harbor-page-offset: 12px; }
+}

@@ -29,7 +29,7 @@ export type Work = {
   summary: string;
   detail: string;
   demoUrl?: string | null;
-  nativeGame?: "prism-relay" | "updraft";
+  nativeGame?: "prism-relay" | "updraft" | "little-harbor";
   curation?: WorkCuration;
   comments: Array<[string, string, string]>;
   frame: "fishing" | "crm" | "story" | "garden" | "kitchen" | "clock" | "upload";
@@ -103,6 +103,29 @@ const oeecoStudio: Creator = {
 };
 
 export const works: Work[] = [
+  {
+    id: "little-harbor",
+    title: "Little Harbor",
+    type: "Game",
+    category: "game",
+    creatorId: oeecoStudio.id,
+    creator: oeecoStudio,
+    cover: "/assets/cover-little-harbor.png",
+    tags: ["management", "trading", "simulation", "single-player"],
+    views: 0,
+    likes: 0,
+    collections: 0,
+    tryClicks: 0,
+    demoOpens: 0,
+    shares: 0,
+    tool: "Next.js, React, TypeScript, Canvas 2D",
+    createdAt: "2026-12-08",
+    summary: "Grow Cedar Bay from a fishing village into a commercial port. Schedule ships, trade cargo, build four berths, and keep operating in Free Play.",
+    detail: "Choose a contract on the trade board, then schedule its ship in the Fleet tab and assign a compatible berth. Watch the cargo move, check the ledger after settlement, and reinvest in the facilities listed under Works.",
+    nativeGame: "little-harbor",
+    comments: [],
+    frame: "upload",
+  },
   {
     id: "updraft",
     title: "UPDRAFT",
