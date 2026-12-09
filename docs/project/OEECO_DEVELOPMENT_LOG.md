@@ -1,0 +1,168 @@
+# OEECO --- Development Log
+
+> **Purpose:** A compact, durable record of meaningful OEECO project
+> progress.\
+> **Owner:** OEECO Owner\
+> **Created:** 2026-12-09\
+> **Update rule:** Every completed Codex task must add or update a
+> concise entry in this file.
+
+------------------------------------------------------------------------
+
+## Current Snapshot
+
+| Item | Current state |
+| --- | --- |
+| Product direction | Browser-game platform. The core direction is recorded in the [product and design plan](../product/OEECO_PLATFORM_CORE_PRODUCT_AND_DESIGN_PLAN.md). |
+| Existing production site | Production was unchanged by the documentation integration. The redesign remains planned. |
+| Current milestone | Both continuity documents are integrated under `docs/product/` and `docs/project/`. |
+| Latest product decision | Poki-inspired game discovery, OEECO identity, dynamic game previews, and one shared game-page framework. |
+| Current blockers | None for documentation initialization. |
+| Next intended step | Use the plan and update this log as meaningful OEECO work is completed. |
+
+**Snapshot accuracy rule:** Update this section whenever the project's
+actual state changes. Do not describe work as committed, deployed, or
+production-verified unless that state has been confirmed.
+
+------------------------------------------------------------------------
+
+## How to Maintain This Log
+
+### 1. What must be recorded
+
+After each completed Codex task, add one concise entry when the task
+produces a meaningful deliverable, implementation change, investigation
+result, or verified milestone.
+
+Record significant blockers or failed attempts when they materially
+affect the project or the next action. Do not create entries for every
+command, tiny edit, or routine intermediate check.
+
+### 2. Required information
+
+Each entry should briefly answer:
+
+-   **Task:** What coherent task was completed?
+-   **Result:** What was delivered, and what is its status?
+-   **Changes:** Which important areas or files changed?
+-   **Verification:** What was actually tested or checked?
+-   **Remaining / next:** What important gap or next action remains?
+
+Include a commit ID, deployment ID, production URL, or report path when
+applicable. Link to detailed reports instead of copying their contents
+into this log.
+
+### 3. Keep entries short
+
+-   Target approximately 5--10 concise lines per task.
+-   Record outcomes and evidence, not a command-by-command transcript.
+-   Do not paste full test output, stack traces, screenshots, or long
+    technical explanations.
+-   Mention only the most important tests and their actual results.
+-   If a task has no deployment, explicitly say `Not deployed` where
+    that distinction matters.
+-   Do not repeat product principles already documented in the product
+    plan.
+
+### 4. Preserve history
+
+-   Add new entries at the end under **Task History**, in chronological
+    order.
+-   Do not rewrite, silently remove, or replace earlier entries.
+-   Update **Current Snapshot** when the current state changes.
+-   Correct factual errors transparently; do not rewrite history to make
+    an earlier result look better.
+-   Keep detailed implementation reports as separate artifacts and link
+    to them.
+
+### 5. Status vocabulary
+
+Use a clear status and do not overstate completion:
+
+-   `PASS` --- the defined task and its required checks passed.
+-   `PASS WITH GAPS` --- the main deliverable works, but named gaps
+    remain.
+-   `BLOCKED` --- work cannot proceed until a stated blocker is
+    resolved.
+-   `IN PROGRESS` --- work has started but is not yet a completed
+    delivery.
+-   `DECISION RECORDED` --- an Owner product or scope decision was
+    documented; this does not imply implementation.
+
+Distinguish these delivery states where relevant:
+
+`LOCAL` → `COMMITTED` → `DEPLOYED` → `PRODUCTION VERIFIED`
+
+These states are not interchangeable. A successful local build does not
+prove a production deployment. A Vercel deployment marked Ready does
+not, by itself, prove that the live user experience was verified.
+
+### 6. When the log grows
+
+Keep this active log easy to scan. When it reaches approximately **30
+task entries or 20 KB**, whichever comes first:
+
+1.  Move older entries verbatim into a dated archive under
+    `docs/project/archive/`.
+2.  Keep the current snapshot and the most recent entries in this file.
+3.  Add a link to each archive at the end of this file.
+4.  Never discard historical entries.
+
+Do not create an archive before it is needed.
+
+------------------------------------------------------------------------
+
+## Task History
+
+### 2026-12-09 --- OEECO Platform Direction and Design Baseline
+
+**Status:** `DECISION RECORDED`
+
+-   Owner confirmed OEECO's long-term direction as a browser-game
+    platform, with future creator submissions and potential revenue
+    sharing.
+-   The agreed design baseline covers the game-discovery homepage, Last
+    Played feature card, hover video previews, Latest and Most Played
+    rows, game-type taxonomy, and a unified game-page framework.
+-   The detailed product decisions are recorded in
+    `OEECO_PLATFORM_CORE_PRODUCT_AND_DESIGN_PLAN.md`.
+-   **Repository state:** Both continuity documents still need to be
+    added to the OEECO repository.
+-   **Code / deployment:** No implementation change or production
+    deployment is part of this decision record.
+-   **Next:** Have Codex place both documents in the repository, commit
+    them, and confirm their final paths.
+
+**Repository integration update (2026-12-09)**
+
+-   **Status:** `PASS`
+-   **Result:** Added the [product and design plan](../product/OEECO_PLATFORM_CORE_PRODUCT_AND_DESIGN_PLAN.md) and this development log.
+-   **Verification:** The plan matches the attachment byte for byte. This log retains the original decision record. Git checks passed for the two documentation files.
+-   **Delivery:** `COMMITTED` locally on `main`. No code changes or production deployment.
+-   **Remaining / next:** No initialization work remains. The redesigned platform is future work.
+
+------------------------------------------------------------------------
+
+## New Entry Template
+
+Copy this block for each meaningful completed Codex task. Keep it
+concise.
+
+### YYYY-MM-DD --- Short Task Name
+
+**Status:** `PASS` / `PASS WITH GAPS` / `BLOCKED` / `DECISION RECORDED`
+
+-   **Result:** One or two sentences describing the actual outcome.
+-   **Changes:** Main files, components, data, or routes changed.
+-   **Verification:** Important checks performed and their results.
+-   **Delivery:** `LOCAL` / `COMMITTED` / `DEPLOYED` /
+    `PRODUCTION VERIFIED`; include commit or deployment reference when
+    applicable.
+-   **Remaining / next:** Only material gaps or the next action.
+-   **Report:** Link to a detailed report if one exists.
+
+------------------------------------------------------------------------
+
+## Archive Index
+
+No archives yet.
