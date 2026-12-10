@@ -3,7 +3,7 @@ const DEFAULT_SITE = "https://oeeco.com";
 const site = normalizeSite(process.argv[2] || process.env.SITE_URL || DEFAULT_SITE);
 
 const checks = [
-  { path: "/", needle: "oeeco" },
+  { path: "/", needle: "/brand/oeeco-wordmark.png" },
   { path: "/blog", needle: "Explore by topic" },
   { path: "/blog/common-mistakes-in-ai-made-web-work-submissions", needle: "Common Mistakes in AI-Made Web Work Submissions" },
   { path: "/blog/design-the-first-minute-of-an-ai-browser-game", needle: "Design the First Minute of an AI Browser Game" },
@@ -26,7 +26,7 @@ const checks = [
   { label: "sitemap author page", path: "/sitemap.xml", needle: "/authors/oeeco-editorial" },
   { path: "/robots.txt", needle: "sitemap.xml" },
   { path: "/ads.txt", needle: "google.com, pub-5608004759418063, DIRECT" },
-  { path: "/about", needle: "A gallery for AI-made web works" },
+  { path: "/about", needle: "About oeeco" },
   { path: "/faq", needle: "Frequently asked questions" },
   { path: "/authors/oeeco-editorial", needle: "oeeco Editorial" },
   { path: "/contact", needle: "Contact" },
@@ -35,7 +35,9 @@ const checks = [
   { path: "/privacy", needle: "Privacy" },
   { path: "/terms", needle: "Terms" },
   { path: "/upload", needle: "Submit to oeeco" },
-  { path: "/latest", needle: "Newest works on oeeco" },
+  { path: "/latest", needle: "Latest games" },
+  { path: "/rank", needle: "Most Played games" },
+  { path: "/account", needle: "Continue with Google" },
   { path: "/blog/topics/creator-submissions", needle: "Creator submissions" },
   { path: "/blog/topics/browser-games", needle: "Browser games" },
   { path: "/blog/topics/interactive-tools", needle: "Interactive tools" },

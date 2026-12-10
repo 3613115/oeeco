@@ -17,8 +17,8 @@
 | Existing production site | Game Platform V1 is available for local review. The production site still serves the prior release. |
 | Current milestone | The local arcade uses the official purple wordmark and light theme across discovery, search, Account and all eight shared game pages. |
 | Latest product decision | Use the Owner-supplied letterforms, a `#F3F0F7` canvas, white surfaces and `#DED7E8` dividers. The games retain their own visuals. |
-| Current blockers | Local OAuth callback verification requires Supabase public client settings. Two external games do not report confirmed starts. |
-| Next intended step | Owner review of the local arcade and screenshots. Shared production rankings require the additive SQL setup before launch. |
+| Current blockers | The signed-in Google callback needs an Owner account. Collector and Neon Drift Dodge still lack a confirmed start event. |
+| Next intended step | Publish the verified build through the existing GitHub-to-Vercel integration and verify it on oeeco.com. |
 
 **Snapshot accuracy rule:** Update this section whenever the project's
 actual state changes. Do not describe work as committed, deployed, or
@@ -175,6 +175,13 @@ Do not create an archive before it is needed.
 -   **Result:** Changed the shared canvas to `#F3F0F7` and dividers to `#DED7E8`. The floating navigation now uses the same white surface as cards and search.
 -   **Verification:** Chrome confirmed the colors and viewport fit at 1280, 390 and 320px on Home, Latest, Most Played, Search, Account and the Prism Relay detail page.
 -   **Delivery:** Local preview and commit. Not deployed.
+
+### 2026-12-09 --- Game Platform V1 production release
+
+-   **Preparation:** Configured the local public Supabase client and confirmed the existing production variables. Applied `game_platform_v1_game_starts` to production Supabase. Verified RLS and server access to the shared totals.
+-   **Changes:** Updated site checks for game discovery and preserved canonical, metadata, sitemap, robots and ads.txt checks. Synced the approved canvas and divider colors in the product blueprint.
+-   **Limits:** Collector and Neon Drift Dodge load from GitHub Pages. Neither published game script emits a confirmed start, so both remain outside the ranking. Google authorization reaches the provider. A signed-in callback still requires an Owner account.
+-   **Verification:** Production build, TypeScript and 96 game tests passed. Captured a Prism Relay save from the previous production build for compatibility testing.
 
 ------------------------------------------------------------------------
 

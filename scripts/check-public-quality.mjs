@@ -2,6 +2,7 @@ const DEFAULT_SITE = "https://oeeco.com";
 const MIN_TEXT_LENGTH = 700;
 const MIN_DESCRIPTION_LENGTH = 50;
 const MIN_SITEMAP_URLS = 35;
+const GAME_DISCOVERY_ROUTES = new Set(["/", "/latest", "/rank"]);
 
 const site = normalizeSite(process.argv[2] || process.env.SITE_URL || DEFAULT_SITE);
 const origin = new URL(site).origin;
@@ -46,7 +47,14 @@ for (const url of sitemapUrls) {
     failures.push(`${path} canonical points to ${page.canonical}`);
   }
   if (page.robots.includes("noindex")) failures.push(`${path} is in sitemap but has noindex`);
-  if (page.textLength < MIN_TEXT_LENGTH) {
+  if (GAME_DISCOVERY_ROUTES.has(normalizedPagePath)) {
+    const hasGameLinks = /<a\b[^>]*class=["'][^"']*\barc-card\b[^"']*["'][^>]*>/i.test(result.text);
+    const hasEmptyRanking = normalizedPagePath === "/rank" &&
+      /class=["']arc-empty["']/i.test(result.text);
+    if (!hasGameLinks && !hasEmptyRanking) {
+      failures.push(`${path} has no game cards or valid ranking empty state`);
+    }
+  } else if (page.textLength < MIN_TEXT_LENGTH) {
     failures.push(`${path} appears thin (${page.textLength} visible text chars)`);
   }
   if (looksLikeLoginWall(page.visibleText)) failures.push(`${path} looks like a login wall`);
