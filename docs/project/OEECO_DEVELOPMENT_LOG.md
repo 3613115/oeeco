@@ -14,11 +14,11 @@
 | Item | Current state |
 | --- | --- |
 | Product direction | Browser-game platform. The core direction is recorded in the [product and design plan](../product/OEECO_PLATFORM_CORE_PRODUCT_AND_DESIGN_PLAN.md). |
-| Existing production site | Game Platform V1 is available for local review. The production site still serves the prior release. |
-| Current milestone | The local arcade uses the official purple wordmark and light theme across discovery, search, Account and all eight shared game pages. |
+| Existing production site | Game Platform V1 is live at [oeeco.com](https://oeeco.com). Production commit `332bf8b`, Vercel deployment `dpl_9pSP1xYKj19kpcUUHFFj3s7cCdhc`. |
+| Current milestone | Verified the official brand, eight playable games and the shared Most Played ranking in production. |
 | Latest product decision | Use the Owner-supplied letterforms, a `#F3F0F7` canvas, white surfaces and `#DED7E8` dividers. The games retain their own visuals. |
-| Current blockers | The signed-in Google callback needs an Owner account. Collector and Neon Drift Dodge still lack a confirmed start event. |
-| Next intended step | Publish the verified build through the existing GitHub-to-Vercel integration and verify it on oeeco.com. |
+| Open items | The signed-in Google callback needs an Owner account. Collector and Neon Drift Dodge still lack a confirmed start event. |
+| Next intended step | Owner signs in once on the production Account page and checks that it returns to My submissions. |
 
 **Snapshot accuracy rule:** Update this section whenever the project's
 actual state changes. Do not describe work as committed, deployed, or
@@ -178,10 +178,14 @@ Do not create an archive before it is needed.
 
 ### 2026-12-09 --- Game Platform V1 production release
 
--   **Preparation:** Configured the local public Supabase client and confirmed the existing production variables. Applied `game_platform_v1_game_starts` to production Supabase. Verified RLS and server access to the shared totals.
--   **Changes:** Updated site checks for game discovery and preserved canonical, metadata, sitemap, robots and ads.txt checks. Synced the approved canvas and divider colors in the product blueprint.
--   **Limits:** Collector and Neon Drift Dodge load from GitHub Pages. Neither published game script emits a confirmed start, so both remain outside the ranking. Google authorization reaches the provider. A signed-in callback still requires an Owner account.
--   **Verification:** Production build, TypeScript and 96 game tests passed. Captured a Prism Relay save from the previous production build for compatibility testing.
+**Status:** `PASS WITH GAPS`
+
+-   **Delivery:** Pushed `332bf8b` over GitHub HTTPS. The existing Git integration deployed it to [production](https://oeeco.com) as `dpl_9pSP1xYKj19kpcUUHFFj3s7cCdhc`.
+-   **Changes:** Configured the local public Supabase client and verified existing production settings. Applied `game_platform_v1_game_starts` and confirmed RLS and server access. Updated the site checks and synchronized the approved colors in the blueprint.
+-   **Browser:** At 1280, 390 and 320px, verified the brand, floating navigation, Latest, Most Played, Search and Account. Played all eight games, ran all eight hover previews, and reopened a Prism Relay save captured on the previous release. Last Played survived reload.
+-   **Ranking:** Six games wrote one confirmed start each. Prism Relay replayed in the same browser without adding a second start. The totals appeared in a separate browser session.
+-   **Checks:** TypeScript, production build, 96 game tests, and both local and production site checks passed. All 84 previous sitemap URLs are present. Canonical tags, robots.txt and ads.txt passed.
+-   **Open:** Google authorization reached the provider. The Owner needs to complete one sign-in and check the return to My submissions. Collector and Neon Drift Dodge remain playable, with no ranking events from their published GitHub Pages builds.
 
 ------------------------------------------------------------------------
 
