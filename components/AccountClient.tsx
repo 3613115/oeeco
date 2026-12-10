@@ -1,17 +1,15 @@
 "use client";
 
-import type { User } from "@supabase/supabase-js";
+import type { SupabaseClient, User } from "@supabase/supabase-js";
 import { Wordmark } from "./Wordmark";
 import {
   BarChart3,
   CheckCircle2,
-  CircleUserRound,
   Clock3,
   ExternalLink,
   Heart,
   Inbox,
   LogOut,
-  Mail,
   Pencil,
   Play,
   RefreshCw,
@@ -27,12 +25,20 @@ import Image from "next/image";
 import Link from "next/link";
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import { categoryLabels, isCategoryId, type CategoryId } from "@/lib/data";
-import { getSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase";
 
-type WorkStatus = "pending" | "published" | "rejected" | "hidden" | "draft";
+type WorkStatus =
+  | "pending"
+  | "published"
+  | "rejected"
+  | "hidden"
+  | "draft"
+  | "in_review"
+  | "needs_revision";
 
 type AccountWorkRow = {
   id: string;
+  version_id: string;
+  public_status: string;
   title: string;
   summary: string;
   description: string | null;
@@ -82,14 +88,20 @@ type WorkForm = {
 };
 
 type LoadState = "idle" | "loading" | "ready";
-type SubmitState = "idle" | "loading";
 type SaveState = "idle" | "saving";
 type WorkSaveState = "idle" | "saving";
-type OAuthState = "idle" | "google";
 type AccountStatusFilter = "all" | WorkStatus;
-type WorkStatusAction = "withdraw" | "hide";
+type WorkStatusAction = "withdraw";
 
 const statusMeta: Record<WorkStatus, { label: string; helper: string }> = {
+  in_review: {
+    label: "In Review",
+    helper: "The Owner is reviewing this version.",
+  },
+  needs_revision: {
+    label: "Needs Revision",
+    helper: "Read the review feedback and submit a revised version.",
+  },
   pending: {
     label: "Pending",
     helper: "Waiting for review before it appears publicly.",
@@ -112,13 +124,42 @@ const statusMeta: Record<WorkStatus, { label: string; helper: string }> = {
   },
 };
 
-const statusOrder: WorkStatus[] = ["pending", "published", "rejected", "hidden", "draft"];
+const statusOrder: WorkStatus[] = [
+  "draft",
+  "pending",
+  "in_review",
+  "needs_revision",
+  "published",
+  "rejected",
+  "hidden",
+];
 const allStatusFilters: AccountStatusFilter[] = ["all", ...statusOrder];
 
-export function AccountClient() {
-  const supabase = useMemo(() => getSupabaseBrowserClient(), []);
-  const [email, setEmail] = useState("");
-  const [user, setUser] = useState<User | null>(null);
+export type StudioView = "overview" | "profile" | "submissions";
+
+export function AccountClient({
+  supabase,
+  user,
+  member,
+  view,
+  onJoin,
+}: {
+  supabase: SupabaseClient;
+  user: User;
+  member: boolean;
+  view: StudioView;
+  onJoin: () => void;
+}) {
+  const [publicHandle, setPublicHandle] = useState("");
+  const [history, setHistory] = useState<
+    {
+      id: number;
+      work_id: string;
+      action: string;
+      note: string;
+      happened_at: string;
+    }[]
+  >([]);
   const [profile, setProfile] = useState<ProfileRow | null>(null);
   const [profileForm, setProfileForm] = useState<ProfileForm>({
     username: "",
@@ -128,8 +169,7 @@ export function AccountClient() {
   });
   const [works, setWorks] = useState<AccountWorkRow[]>([]);
   const [message, setMessage] = useState("");
-  const [submitState, setSubmitState] = useState<SubmitState>("idle");
-  const [oauthState, setOauthState] = useState<OAuthState>("idle");
+
   const [saveState, setSaveState] = useState<SaveState>("idle");
   const [workSaveState, setWorkSaveState] = useState<WorkSaveState>("idle");
   const [editingWorkId, setEditingWorkId] = useState<string | null>(null);
@@ -142,34 +182,14 @@ export function AccountClient() {
   const [handoffDismissed, setHandoffDismissed] = useState(false);
 
   useEffect(() => {
-    if (!supabase) return;
-
-    supabase.auth.getSession().then(({ data }) => {
-      setUser(data.session?.user ?? null);
-    });
-
-    const { data } = supabase.auth.onAuthStateChange((_event, session) => {
-      setUser(session?.user ?? null);
-    });
-
-    return () => data.subscription.unsubscribe();
-  }, [supabase]);
-
-  useEffect(() => {
-    if (!supabase || !user) {
-      setWorks([]);
-      setProfile(null);
-      return;
-    }
-
-    loadProfile(user.id);
-    loadWorks(user.id);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [supabase, user]);
-
+    void loadProfile(user.id);
+    if (member) void loadWorks(user.id);
+  }, [user.id, member]);
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    const submitted = params.get("submitted");
+    const submitted =
+      params.get("submitted") ??
+      window.location.hash.match(/^#work-([a-f0-9-]{36})$/i)?.[1];
     if (submitted) {
       setHandoffWorkId(submitted);
       setHandoffDismissed(false);
@@ -184,55 +204,11 @@ export function AccountClient() {
 
     setStatusFilter(handoffWork.status);
     window.setTimeout(() => {
-      document.getElementById(`work-${handoffWork.id}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+      document
+        .getElementById(`work-${handoffWork.id}`)
+        ?.scrollIntoView({ behavior: "smooth", block: "center" });
     }, 80);
   }, [handoffWorkId, works]);
-
-  async function sendMagicLink(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-
-    if (!supabase || !isSupabaseConfigured) {
-      setMessage("Supabase is not configured yet.");
-      return;
-    }
-
-    const nextEmail = email.trim();
-    if (!nextEmail) {
-      setMessage("Enter your email first.");
-      return;
-    }
-
-    setSubmitState("loading");
-    const { error } = await supabase.auth.signInWithOtp({
-      email: nextEmail,
-      options: {
-        emailRedirectTo: `${window.location.origin}/account`,
-      },
-    });
-    setSubmitState("idle");
-
-    setMessage(error ? error.message : "Magic link sent. Open your email to finish signing in.");
-  }
-
-  async function signInWithGoogle() {
-    if (!supabase || !isSupabaseConfigured) {
-      setMessage("Supabase is not configured yet.");
-      return;
-    }
-
-    setOauthState("google");
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: "google",
-      options: {
-        redirectTo: `${window.location.origin}/account`,
-      },
-    });
-
-    if (error) {
-      setOauthState("idle");
-      setMessage(error.message);
-    }
-  }
 
   async function loadProfile(userId: string) {
     if (!supabase) return;
@@ -267,54 +243,27 @@ export function AccountClient() {
     if (!supabase) return;
 
     setLoadState("loading");
-    const baseSelect =
-      "id, title, summary, description, category, status, demo_url, cover_url, tool_stack, review_note, views_count, likes_count, try_clicks_count, demo_opens_count, share_clicks_count, created_at, updated_at";
-    const query = supabase
-      .from("works")
-      .select(`${baseSelect}, review_cycle, resubmitted_at, last_reviewed_at`)
-      .eq("creator_id", userId)
-      .order("created_at", { ascending: false });
-    let { data, error } = await query;
-    let rowsData = data as Array<Omit<AccountWorkRow, "tags">> | null;
-
-    if (error && isMissingAccountWorkColumnError(error.message)) {
-      const fallback = await supabase
-        .from("works")
-        .select(baseSelect)
+    const [{ data, error }, events, creator] = await Promise.all([
+      supabase
+        .from("studio_submissions")
+        .select("*")
         .eq("creator_id", userId)
-        .order("created_at", { ascending: false });
-      rowsData = fallback.data as Array<Omit<AccountWorkRow, "tags">> | null;
-      error = fallback.error;
-    }
-
-    if (error) {
-      setMessage(error.message);
-      setWorks([]);
-      setLoadState("ready");
-      return;
-    }
-
-    const rows = rowsData || [];
-    const ids = rows.map((work) => work.id);
-
-    if (!ids.length) {
-      setWorks([]);
-      setLoadState("ready");
-      return;
-    }
-
-    const { data: tagRows, error: tagError } = await supabase.from("work_tags").select("work_id, tag").in("work_id", ids);
-    if (tagError) {
-      setMessage(tagError.message);
-    }
-
-    const tagsByWork = new Map<string, string[]>();
-    for (const row of (tagRows as Array<{ work_id: string; tag: string }> | null) || []) {
-      if (isInternalTag(row.tag)) continue;
-      tagsByWork.set(row.work_id, [...(tagsByWork.get(row.work_id) || []), row.tag]);
-    }
-
-    setWorks(rows.map((work) => ({ ...work, tags: tagsByWork.get(work.id) || [] })));
+        .order("created_at", { ascending: false }),
+      supabase
+        .from("work_review_events")
+        .select("id,work_id,action,note,happened_at,works!inner(creator_id)")
+        .eq("works.creator_id", userId)
+        .order("id", { ascending: false }),
+      supabase
+        .from("public_creators")
+        .select("username")
+        .eq("id", userId)
+        .maybeSingle(),
+    ]);
+    if (error || events.error) setMessage((error || events.error)!.message);
+    setWorks(data || []);
+    setHistory(events.data || []);
+    setPublicHandle(creator.data?.username || "");
     setLoadState("ready");
   }
 
@@ -330,38 +279,21 @@ export function AccountClient() {
     }
 
     setSaveState("saving");
-    const { data, error } = await supabase
-      .from("profiles")
-      .update({
-        username: prepared.data.username,
-        display_name: prepared.data.displayName,
-        avatar_url: prepared.data.avatarUrl || null,
-        bio: prepared.data.bio,
-      })
-      .eq("id", user.id)
-      .select("id, username, display_name, avatar_url, bio")
-      .maybeSingle();
+    const { error } = await supabase.rpc("enable_creator", {
+      p_name: prepared.data.displayName,
+      p_username: prepared.data.username,
+      p_avatar: prepared.data.avatarUrl,
+      p_bio: prepared.data.bio,
+    });
     setSaveState("idle");
-
     if (error) {
       setMessage(getProfileSaveError(error.message));
       return;
     }
-
-    if (!data) {
-      setMessage("Profile was not found. Refresh your account and try again.");
-      return;
-    }
-
-    const nextProfile = data as ProfileRow;
-    setProfile(nextProfile);
-    setProfileForm({
-      username: nextProfile.username || "",
-      displayName: nextProfile.display_name || "",
-      avatarUrl: nextProfile.avatar_url || "",
-      bio: nextProfile.bio || "",
-    });
-    setMessage("Profile saved.");
+    onJoin();
+    await loadProfile(user.id);
+    await loadWorks(user.id);
+    setMessage("Creator profile saved.");
   }
 
   function startEditingWork(work: AccountWorkRow) {
@@ -409,104 +341,49 @@ export function AccountClient() {
 
     if (!supabase || !user || !editingWorkId || !workForm) return;
 
+    const submit =
+      ((event.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null)
+        ?.value !== "draft";
     const prepared = prepareWorkForm(workForm);
-    if (prepared.errors.length) {
+    if (submit && prepared.errors.length) {
       setWorkErrors(prepared.errors);
       setMessage("");
       return;
     }
 
     const originalWork = works.find((work) => work.id === editingWorkId);
-    const isResubmission = Boolean(originalWork && originalWork.status !== "pending");
+    if (!originalWork) return;
     setWorkSaveState("saving");
-    const baseWorkUpdate = {
-      title: prepared.data.title,
-      summary: prepared.data.summary,
-      description: prepared.data.detail,
-      category: prepared.data.category,
-      demo_url: prepared.data.demoUrl,
-      cover_url: prepared.data.coverUrl || "/assets/cover-upload.png",
-      tool_stack: prepared.data.toolStack,
-      review_note: "",
-      status: "pending",
-    };
-    const workUpdate = {
-      ...baseWorkUpdate,
-      ...(isResubmission
-        ? {
-            review_cycle: (originalWork?.review_cycle || 0) + 1,
-            resubmitted_at: new Date().toISOString(),
-          }
-        : {}),
-    };
-    let { data: updatedWork, error } = await supabase
-      .from("works")
-      .update(workUpdate)
-      .eq("id", editingWorkId)
-      .eq("creator_id", user.id)
-      .in("status", ["draft", "pending", "rejected", "hidden"])
-      .select("id")
-      .maybeSingle();
 
-    if (error && isMissingAccountWorkColumnError(error.message)) {
-      const fallback = await supabase
-        .from("works")
-        .update(baseWorkUpdate)
-        .eq("id", editingWorkId)
-        .eq("creator_id", user.id)
-        .in("status", ["draft", "pending", "rejected", "hidden"])
-        .select("id")
-        .maybeSingle();
-      updatedWork = fallback.data;
-      error = fallback.error;
-    }
-
+    const { error } = await supabase.rpc("save_game_version", {
+      p_work: editingWorkId,
+      p_expected: originalWork.version_id,
+      p_submit: submit,
+      p_payload: {
+        title: prepared.data.title,
+        summary: prepared.data.summary,
+        description: prepared.data.detail,
+        demo_url: prepared.data.demoUrl,
+        cover_url: prepared.data.coverUrl,
+        tool_stack: prepared.data.toolStack,
+        tags: prepared.data.tags,
+      },
+    });
     if (error) {
       setWorkSaveState("idle");
       setMessage(error.message);
       return;
     }
-
-    if (!updatedWork) {
-      setWorkSaveState("idle");
-      setMessage("This work can no longer be edited. Refresh your submissions to see the latest status.");
-      return;
-    }
-
-    const { error: deleteError } = await supabase
-      .from("work_tags")
-      .delete()
-      .eq("work_id", editingWorkId)
-      .not("tag", "like", "oeeco:%");
-    if (deleteError) {
-      setWorkSaveState("idle");
-      setMessage(`Work saved, but old tags were not removed: ${deleteError.message}`);
-      return;
-    }
-
-    const nextTags = prepared.data.tags;
-    if (nextTags.length) {
-      const { error: insertError } = await supabase.from("work_tags").insert(
-        nextTags.map((tag) => ({
-          work_id: editingWorkId,
-          tag,
-        })),
-      );
-
-      if (insertError) {
-        setWorkSaveState("idle");
-        setMessage(`Work saved, but tags were not updated: ${insertError.message}`);
-        return;
-      }
-    }
-
     await loadWorks(user.id);
     setWorkSaveState("idle");
     stopEditingWork();
-    setMessage(isResubmission ? "Work resubmitted for review." : "Work saved and returned to review.");
+    setMessage(submit ? "Submitted for review." : "Draft saved.");
   }
 
-  async function updateWorkVisibility(work: AccountWorkRow, action: WorkStatusAction) {
+  async function updateWorkVisibility(
+    work: AccountWorkRow,
+    action: WorkStatusAction,
+  ) {
     if (!supabase || !user) return;
 
     const transition = getWorkStatusTransition(work, action);
@@ -515,26 +392,15 @@ export function AccountClient() {
     if (!window.confirm(transition.confirm)) return;
 
     setStatusActionId(`${work.id}:${action}`);
-    const { data, error } = await supabase
-      .from("works")
-      .update({ status: transition.nextStatus })
-      .eq("id", work.id)
-      .eq("creator_id", user.id)
-      .eq("status", transition.fromStatus)
-      .select("id")
-      .maybeSingle();
+    const { error } = await supabase.rpc("withdraw_game", {
+      p_work: work.id,
+      p_version: work.version_id,
+    });
     setStatusActionId(null);
-
     if (error) {
-      setMessage(getVisibilityUpdateError(error.message));
+      setMessage(error.message);
       return;
     }
-
-    if (!data) {
-      setMessage("This work status changed before the action completed. Refresh and try again.");
-      return;
-    }
-
     await loadWorks(user.id);
     setEditingWorkId(null);
     setWorkForm(null);
@@ -547,7 +413,9 @@ export function AccountClient() {
   }
 
   const counts = useMemo(() => {
-    const next = Object.fromEntries(statusOrder.map((status) => [status, 0])) as Record<WorkStatus, number>;
+    const next = Object.fromEntries(
+      statusOrder.map((status) => [status, 0]),
+    ) as Record<WorkStatus, number>;
     for (const work of works) {
       next[work.status] = (next[work.status] || 0) + 1;
     }
@@ -556,89 +424,43 @@ export function AccountClient() {
   const actionSummary = useMemo(() => getActionSummary(works), [works]);
   const sortedWorks = useMemo(() => sortAccountWorks(works), [works]);
   const visibleWorks = useMemo(
-    () => (statusFilter === "all" ? sortedWorks : sortedWorks.filter((work) => work.status === statusFilter)),
+    () =>
+      statusFilter === "all"
+        ? sortedWorks
+        : sortedWorks.filter((work) => work.status === statusFilter),
     [sortedWorks, statusFilter],
   );
   const priorityActions = useMemo(() => getPriorityActions(works), [works]);
-  const handoffWork = handoffWorkId ? works.find((work) => work.id === handoffWorkId) || null : null;
-
-  if (!supabase || !isSupabaseConfigured) {
-    return (
-      <section className="account-shell account-entry surface">
-        <Wordmark />
-        <h1 className="page-title">Account</h1>
-        <p>Google sign-in is unavailable in this environment. You can still play as a guest.</p>
-        <Link className="solid-button" href="/">Browse games</Link>
-      </section>
-    );
-  }
-
-  if (!user) {
-    return (
-      <section className="account-shell account-entry surface">
-        <div className="account-heading">
-          <div>
-            <Wordmark />
-            <h1 className="page-title">Sign in</h1>
-            <p>Sign in to manage your profile and submissions.</p>
-          </div>
-        </div>
-
-        <div className="account-login auth-provider-stack">
-          <button className="solid-button" type="button" onClick={signInWithGoogle} disabled={oauthState === "google"}>
-            <CircleUserRound size={17} aria-hidden="true" />
-            {oauthState === "google" ? "Connecting" : "Continue with Google"}
-          </button>
-          <div className="auth-divider">
-            <span>Email sign-in</span>
-          </div>
-        </div>
-
-        <form className="account-login form-grid" onSubmit={sendMagicLink}>
-          <div className="field">
-            <label htmlFor="account-email">Email</label>
-            <input
-              id="account-email"
-              name="email"
-              type="email"
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-              placeholder="you@example.com"
-              required
-            />
-          </div>
-          <button className="solid-button" type="submit" disabled={submitState === "loading"}>
-            <Mail size={17} aria-hidden="true" />
-            {submitState === "loading" ? "Sending" : "Send magic link"}
-          </button>
-        </form>
-
-        <div className="account-empty">
-          <strong>No account password needed.</strong>
-          <p>oeeco sends a secure sign-in link to your email. After signing in, you can review your submissions.</p>
-        </div>
-        {message ? <div className="toast" role="status">{message}</div> : null}
-      </section>
-    );
-  }
+  const handoffWork = handoffWorkId
+    ? works.find((work) => work.id === handoffWorkId) || null
+    : null;
 
   return (
     <section className="account-shell surface">
       <div className="account-heading">
         <div>
           <Wordmark />
-          <h1 className="page-title">My submissions</h1>
+          <h1 className="page-title">
+            {member ? "Creator Studio" : "Create your creator profile"}
+          </h1>
           <p>{user.email}</p>
         </div>
         <div className="account-actions">
-          <button className="ghost-button" type="button" onClick={() => loadWorks(user.id)} disabled={loadState === "loading"}>
+          <button
+            className="ghost-button"
+            type="button"
+            onClick={() => loadWorks(user.id)}
+            disabled={loadState === "loading"}
+          >
             <RefreshCw size={17} aria-hidden="true" />
             Refresh
           </button>
-          <Link className="ghost-button" href={`/creators/${user.id}`}>
-            <UserRound size={17} aria-hidden="true" />
-            Public profile
-          </Link>
+          {publicHandle && (
+            <Link className="ghost-button" href={`/creators/${publicHandle}`}>
+              <UserRound size={17} aria-hidden="true" />
+              Public profile
+            </Link>
+          )}
           <button className="ghost-button" type="button" onClick={signOut}>
             <LogOut size={17} aria-hidden="true" />
             Sign out
@@ -650,443 +472,706 @@ export function AccountClient() {
         </div>
       </div>
 
-      <section className="account-profile-panel">
-        <div className="account-profile-preview">
-          <Image src={getProfileAvatar(profileForm.avatarUrl)} width={84} height={84} alt="" />
-          <div>
-            <span className="section-kicker">Creator Profile</span>
-            <h2>{profileForm.displayName.trim() || profile?.display_name || "oeeco creator"}</h2>
-            <p>{profileForm.username.trim() ? `@${profileForm.username.trim()}` : "Choose a creator handle"}</p>
-          </div>
-        </div>
-        <form className="account-profile-form" onSubmit={saveProfile}>
-          <div className="field">
-            <label htmlFor="profile-display-name">Display name</label>
-            <input
-              id="profile-display-name"
-              maxLength={60}
-              value={profileForm.displayName}
-              onChange={(event) => setProfileForm((value) => ({ ...value, displayName: event.target.value }))}
-              placeholder="Your creator name"
-              required
-            />
-          </div>
-          <div className="field">
-            <label htmlFor="profile-username">Username</label>
-            <input
-              id="profile-username"
-              maxLength={24}
-              value={profileForm.username}
-              onChange={(event) => setProfileForm((value) => ({ ...value, username: event.target.value }))}
-              placeholder="creator_123"
-              required
-            />
-          </div>
-          <div className="field">
-            <label htmlFor="profile-avatar">Avatar URL</label>
-            <input
-              id="profile-avatar"
-              value={profileForm.avatarUrl}
-              onChange={(event) => setProfileForm((value) => ({ ...value, avatarUrl: event.target.value }))}
-              placeholder="https://..."
-            />
-          </div>
-          <div className="field span-2">
-            <label htmlFor="profile-bio">Bio</label>
-            <textarea
-              id="profile-bio"
-              maxLength={240}
-              rows={4}
-              value={profileForm.bio}
-              onChange={(event) => setProfileForm((value) => ({ ...value, bio: event.target.value }))}
-              placeholder="What do you make with AI?"
-            />
-          </div>
-          <div className="account-profile-actions">
-            <span>{profileForm.bio.length}/240 bio characters</span>
-            <button className="solid-button" type="submit" disabled={saveState === "saving"}>
-              <Save size={17} aria-hidden="true" />
-              {saveState === "saving" ? "Saving" : "Save Profile"}
-            </button>
-          </div>
-        </form>
-      </section>
-
-      <div className="account-status-grid" aria-label="Submission status counts">
-        {statusOrder.map((status) => (
-          <div className="account-status-box" key={status}>
-            <strong>{counts[status]}</strong>
-            <span>{statusMeta[status].label}</span>
-          </div>
-        ))}
-      </div>
-
-      <section className={actionSummary.urgentCount ? "account-inbox is-urgent" : "account-inbox"}>
-        <div>
-          <span className="section-kicker">Creator Inbox</span>
-          <h2>{actionSummary.title}</h2>
-          <p>{actionSummary.helper}</p>
-        </div>
-        <div className="account-inbox-counts">
-          <span>
-            <strong>{actionSummary.urgentCount}</strong>
-            needs revision
-          </span>
-          <span>
-            <strong>{actionSummary.pendingCount}</strong>
-            in review
-          </span>
-          <span>
-            <strong>{actionSummary.publishedCount}</strong>
-            live
-          </span>
-        </div>
-      </section>
-
-      {handoffWorkId && !handoffDismissed ? (
-        <section className="account-handoff-panel" aria-live="polite">
-          <div>
-            <span className="section-kicker">Submission received</span>
-            <h2>{handoffWork ? handoffWork.title : "Your latest submission"}</h2>
-            <p>
-              {handoffWork
-                ? getHandoffMessage(handoffWork)
-                : "The new work is being loaded into your account. Refresh if it does not appear in a moment."}
-            </p>
-          </div>
-          <div className="account-handoff-actions">
-            {handoffWork ? (
-              <a className="ghost-button" href={`#work-${handoffWork.id}`}>
-                <Inbox size={17} aria-hidden="true" />
-                View status
-              </a>
-            ) : null}
-            <button className="ghost-button" type="button" onClick={() => setHandoffDismissed(true)}>
-              <X size={17} aria-hidden="true" />
-              Dismiss
-            </button>
-          </div>
-        </section>
-      ) : null}
-
-      <section className="account-management-panel" aria-label="Work management">
-        <div className="account-management-heading">
-          <div>
-            <span className="section-kicker">Work Manager</span>
-            <h2>Submission command center</h2>
-            <p>Filter your works by status, follow the next recommended action, and open the live or playable route.</p>
-          </div>
-          <Link className="solid-button" href="/upload">
-            <Upload size={17} aria-hidden="true" />
-            New Work
+      {member && (
+        <nav className="account-actions" aria-label="Creator Studio">
+          <Link
+            href="/creator"
+            aria-current={view === "overview" ? "page" : undefined}
+          >
+            Studio overview
           </Link>
-        </div>
-
-        <div className="account-priority-grid">
-          {priorityActions.map((item) => (
-            <div className={`account-priority-card is-${item.tone}`} key={item.label}>
-              {item.icon === "live" ? (
-                <CheckCircle2 size={18} aria-hidden="true" />
-              ) : item.icon === "review" ? (
-                <Clock3 size={18} aria-hidden="true" />
-              ) : (
-                <Inbox size={18} aria-hidden="true" />
-              )}
-              <div>
-                <span>{item.label}</span>
-                <strong>{item.value}</strong>
-                <small>{item.helper}</small>
-              </div>
+          <Link
+            href="/creator/profile"
+            aria-current={view === "profile" ? "page" : undefined}
+          >
+            Profile
+          </Link>
+          <Link
+            href="/creator/submissions"
+            aria-current={view === "submissions" ? "page" : undefined}
+          >
+            Submissions
+          </Link>
+        </nav>
+      )}
+      {(!member || view !== "submissions") && (
+        <section className="account-profile-panel">
+          <div className="account-profile-preview">
+            <Image
+              src={getProfileAvatar(profileForm.avatarUrl)}
+              width={84}
+              height={84}
+              alt=""
+            />
+            <div>
+              <span className="section-kicker">Creator Profile</span>
+              <h2>
+                {profileForm.displayName.trim() ||
+                  profile?.display_name ||
+                  "oeeco creator"}
+              </h2>
+              <p>
+                {profileForm.username.trim()
+                  ? `@${profileForm.username.trim()}`
+                  : "Choose a creator handle"}
+              </p>
             </div>
-          ))}
-        </div>
-
-        <div className="account-status-tabs" aria-label="Filter works by status">
-          {allStatusFilters.map((status) => (
-            <button
-              className={statusFilter === status ? "account-status-tab is-active" : "account-status-tab"}
-              type="button"
-              onClick={() => setStatusFilter(status)}
-              key={status}
-            >
-              <span>{status === "all" ? "All" : statusMeta[status].label}</span>
-              <strong>{status === "all" ? works.length : counts[status]}</strong>
-            </button>
-          ))}
-        </div>
-      </section>
-
-      {loadState === "loading" ? (
-        <div className="account-empty">
-          <strong>Loading submissions</strong>
-          <p>Checking your latest review status.</p>
-        </div>
-      ) : works.length ? (
-        <div className="account-list">
-          {visibleWorks.length ? null : (
-            <div className="account-empty">
-              <strong>No works in this status</strong>
-              <p>Choose another status tab or submit a new work when you are ready.</p>
+          </div>
+          <form className="account-profile-form" onSubmit={saveProfile}>
+            <div className="field">
+              <label htmlFor="profile-display-name">Display name</label>
+              <input
+                id="profile-display-name"
+                maxLength={60}
+                value={profileForm.displayName}
+                onChange={(event) =>
+                  setProfileForm((value) => ({
+                    ...value,
+                    displayName: event.target.value,
+                  }))
+                }
+                placeholder="Your creator name"
+                required
+              />
             </div>
-          )}
-          {visibleWorks.map((work) => {
-            const action = getWorkAction(work);
-            const progressSteps = getWorkProgressSteps(work);
-
-            return (
-              <article
-                className={work.id === handoffWorkId && !handoffDismissed ? "account-work is-highlighted" : "account-work"}
-                id={`work-${work.id}`}
-                key={work.id}
+            <div className="field">
+              <label htmlFor="profile-username">Username</label>
+              <input
+                id="profile-username"
+                maxLength={24}
+                value={profileForm.username}
+                onChange={(event) =>
+                  setProfileForm((value) => ({
+                    ...value,
+                    username: event.target.value,
+                  }))
+                }
+                placeholder="creator_123"
+                required
+              />
+            </div>
+            <div className="field">
+              <label htmlFor="profile-avatar">Avatar URL</label>
+              <input
+                id="profile-avatar"
+                value={profileForm.avatarUrl}
+                onChange={(event) =>
+                  setProfileForm((value) => ({
+                    ...value,
+                    avatarUrl: event.target.value,
+                  }))
+                }
+                placeholder="https://..."
+              />
+            </div>
+            <div className="field span-2">
+              <label htmlFor="profile-bio">Bio</label>
+              <textarea
+                id="profile-bio"
+                maxLength={240}
+                rows={4}
+                value={profileForm.bio}
+                onChange={(event) =>
+                  setProfileForm((value) => ({
+                    ...value,
+                    bio: event.target.value,
+                  }))
+                }
+                placeholder="Tell players about your games."
+              />
+            </div>
+            <div className="account-profile-actions">
+              <span>{profileForm.bio.length}/240 bio characters</span>
+              <button
+                className="solid-button"
+                type="submit"
+                disabled={saveState === "saving"}
               >
-                {editingWorkId === work.id && workForm ? (
-                  <form className="account-work-editor" onSubmit={saveWork} noValidate>
-                    <div className="account-editor-heading">
-                      <div>
-                        <span className={`status-badge is-${work.status}`}>{statusMeta[work.status]?.label || work.status}</span>
-                        <h2>Edit submission</h2>
-                        <p>Saving sends this work back to review as pending.</p>
-                      </div>
-                      <button className="ghost-button" type="button" onClick={stopEditingWork}>
-                        <X size={17} aria-hidden="true" />
-                        Cancel
-                      </button>
-                    </div>
-                    <div className="account-editor-grid">
-                      <div className="field">
-                        <label htmlFor={`work-title-${work.id}`}>Title</label>
-                        <input
-                          id={`work-title-${work.id}`}
-                          value={workForm.title}
-                          maxLength={80}
-                          onChange={(event) => updateWorkForm("title", event.target.value)}
-                          required
-                        />
-                      </div>
-                      <div className="field">
-                        <label htmlFor={`work-category-${work.id}`}>Category</label>
-                        <select
-                          id={`work-category-${work.id}`}
-                          value={workForm.category}
-                          onChange={(event) => updateWorkForm("category", event.target.value)}
-                        >
-                          {categoryOptions.map(([id, label]) => (
-                            <option value={id} key={id}>
-                              {label}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-                      <div className="field span-2">
-                        <label htmlFor={`work-summary-${work.id}`}>Short summary</label>
-                        <input
-                          id={`work-summary-${work.id}`}
-                          value={workForm.summary}
-                          maxLength={160}
-                          onChange={(event) => updateWorkForm("summary", event.target.value)}
-                          required
-                        />
-                      </div>
-                      <div className="field">
-                        <label htmlFor={`work-demo-${work.id}`}>Demo URL</label>
-                        <input
-                          id={`work-demo-${work.id}`}
-                          value={workForm.demoUrl}
-                          onChange={(event) => updateWorkForm("demoUrl", event.target.value)}
-                          required
-                        />
-                      </div>
-                      <div className="field">
-                        <label htmlFor={`work-cover-${work.id}`}>Cover image URL</label>
-                        <input
-                          id={`work-cover-${work.id}`}
-                          value={workForm.coverUrl}
-                          onChange={(event) => updateWorkForm("coverUrl", event.target.value)}
-                          placeholder="https://... or leave blank"
-                        />
-                      </div>
-                      <div className="field">
-                        <label htmlFor={`work-tags-${work.id}`}>Tags</label>
-                        <input
-                          id={`work-tags-${work.id}`}
-                          value={workForm.tags}
-                          onChange={(event) => updateWorkForm("tags", event.target.value)}
-                          placeholder="Codex, Canvas, Casual"
-                        />
-                      </div>
-                      <div className="field">
-                        <label htmlFor={`work-tools-${work.id}`}>Tool stack</label>
-                        <input
-                          id={`work-tools-${work.id}`}
-                          value={workForm.toolStack}
-                          maxLength={120}
-                          onChange={(event) => updateWorkForm("toolStack", event.target.value)}
-                          required
-                        />
-                      </div>
-                      <div className="field span-2">
-                        <label htmlFor={`work-detail-${work.id}`}>Creator notes</label>
-                        <textarea
-                          id={`work-detail-${work.id}`}
-                          value={workForm.detail}
-                          maxLength={1200}
-                          onChange={(event) => updateWorkForm("detail", event.target.value)}
-                          required
-                        />
-                      </div>
-                    </div>
-                    {workErrors.length ? (
-                      <div className="validation-list" role="alert">
-                        <strong>Before saving</strong>
-                        <ul>
-                          {workErrors.map((error) => (
-                            <li key={error}>{error}</li>
-                          ))}
-                        </ul>
-                      </div>
-                    ) : null}
-                    <div className="account-editor-actions">
-                      <button className="solid-button" type="submit" disabled={workSaveState === "saving"}>
-                        <Save size={17} aria-hidden="true" />
-                        {workSaveState === "saving" ? "Saving" : "Save and Resubmit"}
-                      </button>
-                    </div>
-                  </form>
-                ) : (
-                  <>
-                    <div className="account-work-main">
-                      <div className="account-work-status-row">
-                        <span className={`status-badge is-${work.status}`}>{statusMeta[work.status]?.label || work.status}</span>
-                        <span className={`account-action-pill is-${action.tone}`}>
-                          <Inbox size={14} aria-hidden="true" />
-                          {action.label}
-                        </span>
-                      </div>
-                      <h2>{work.title}</h2>
-                      <p>{work.summary}</p>
-                      <div className="account-meta">
-                        <span>{labelCategory(work.category)}</span>
-                        <span>Submitted {formatDate(work.created_at)}</span>
-                        <span>Updated {formatDate(work.updated_at || work.created_at)}</span>
-                        {work.review_cycle ? <span>Review round {work.review_cycle + 1}</span> : null}
-                        {work.resubmitted_at ? <span>Resubmitted {formatDate(work.resubmitted_at)}</span> : null}
-                        {work.last_reviewed_at ? <span>Reviewed {formatDate(work.last_reviewed_at)}</span> : null}
-                        <span>{statusMeta[work.status]?.helper || "Status updated."}</span>
-                      </div>
-                      <div className="account-work-progress" aria-label={`${work.title} progress`}>
-                        {progressSteps.map((step) => (
-                          <span className={step.ok ? "is-done" : step.current ? "is-current" : ""} key={step.label}>
-                            {step.ok ? <CheckCircle2 size={14} aria-hidden="true" /> : <Clock3 size={14} aria-hidden="true" />}
-                            {step.label}
-                          </span>
-                        ))}
-                      </div>
-                      {work.review_note ? (
-                        <div className="account-review-note">
-                          <strong>Review feedback</strong>
-                          <p>{work.review_note}</p>
-                        </div>
-                      ) : null}
-                      <div className={`account-next-step is-${action.tone}`}>
-                        <span className="account-next-kicker">{action.next}</span>
-                        <strong>{action.title}</strong>
-                        <p>{action.helper}</p>
-                        <ul className="account-action-list">
-                          {action.items.map((item) => (
-                            <li key={item}>{item}</li>
-                          ))}
-                        </ul>
-                      </div>
-                      <div className="account-work-details">
-                        <span>{work.tool_stack || "Tool stack not set"}</span>
-                        {work.tags.length ? work.tags.slice(0, 4).map((tag) => <span key={tag}>#{tag}</span>) : <span>No tags yet</span>}
-                      </div>
-                      {work.status === "published" ? (
-                        <div className="account-work-stats" aria-label={`${work.title} public signals`}>
-                          <span>
-                            <BarChart3 size={14} aria-hidden="true" />
-                            {formatNumber(work.views_count || 0)} views
-                          </span>
-                          <span>
-                            <Play size={14} aria-hidden="true" />
-                            {formatNumber((work.try_clicks_count || 0) + (work.demo_opens_count || 0))} opens
-                          </span>
-                          <span>
-                            <Heart size={14} aria-hidden="true" />
-                            {formatNumber(work.likes_count || 0)} likes
-                          </span>
-                          <span>
-                            <Share2 size={14} aria-hidden="true" />
-                            {formatNumber(work.share_clicks_count || 0)} shares
-                          </span>
-                        </div>
-                      ) : null}
-                    </div>
-                    <div className="account-work-actions">
-                      {canEditWork(work.status) ? (
-                        <button className="ghost-button" type="button" onClick={() => startEditingWork(work)}>
-                          <Pencil size={17} aria-hidden="true" />
-                          {work.status === "rejected" || work.status === "hidden" || work.review_note ? "Edit and Resubmit" : "Edit"}
-                        </button>
-                      ) : null}
-                      {work.status === "pending" ? (
-                        <button
-                          className="ghost-button"
-                          type="button"
-                          onClick={() => updateWorkVisibility(work, "withdraw")}
-                          disabled={statusActionId === `${work.id}:withdraw`}
-                        >
-                          <Undo2 size={17} aria-hidden="true" />
-                          {statusActionId === `${work.id}:withdraw` ? "Withdrawing" : "Withdraw"}
-                        </button>
-                      ) : null}
-                      {work.status === "published" ? (
-                        <button
-                          className="ghost-button is-warning"
-                          type="button"
-                          onClick={() => updateWorkVisibility(work, "hide")}
-                          disabled={statusActionId === `${work.id}:hide`}
-                        >
-                          <X size={17} aria-hidden="true" />
-                          {statusActionId === `${work.id}:hide` ? "Hiding" : "Hide from Public"}
-                        </button>
-                      ) : null}
-                      {work.status === "published" ? (
-                        <>
-                          <Link className="ghost-button" href={`/works/${work.id}`}>
-                            <ExternalLink size={17} aria-hidden="true" />
-                            Public Page
-                          </Link>
-                          <Link className="solid-button" href={`/play/${work.id}`}>
-                            <Play size={17} aria-hidden="true" />
-                            TRY
-                          </Link>
-                        </>
-                      ) : work.demo_url ? (
-                        <Link className="ghost-button" href={work.demo_url} target="_blank" rel="noreferrer">
-                          <ExternalLink size={17} aria-hidden="true" />
-                          Open Demo
-                        </Link>
-                      ) : null}
-                    </div>
-                  </>
-                )}
-              </article>
-            );
-          })}
-        </div>
-      ) : (
-        <div className="account-empty">
-          <strong>No submissions yet</strong>
-          <p>Submit your first AI-made game, tool, interactive page, or experiment to start building your oeeco profile.</p>
-          <Link className="solid-button" href="/upload">
-            <Send size={17} aria-hidden="true" />
-            Submit Work
-          </Link>
-        </div>
+                <Save size={17} aria-hidden="true" />
+                {saveState === "saving"
+                  ? "Saving"
+                  : member
+                    ? "Save profile"
+                    : "Create creator profile"}
+              </button>
+            </div>
+          </form>
+        </section>
       )}
 
-      {message ? <div className="toast" role="status">{message}</div> : null}
+      {member && view !== "profile" && (
+        <>
+          <h2>My submissions</h2>
+          {works.some((w) => w.category !== "game") && (
+            <p>Legacy submissions retain their original categories.</p>
+          )}
+          <div
+            className="account-status-grid"
+            aria-label="Submission status counts"
+          >
+            {statusOrder.map((status) => (
+              <div className="account-status-box" key={status}>
+                <strong>{counts[status]}</strong>
+                <span>{statusMeta[status].label}</span>
+              </div>
+            ))}
+          </div>
+
+          <section
+            className={
+              actionSummary.urgentCount
+                ? "account-inbox is-urgent"
+                : "account-inbox"
+            }
+          >
+            <div>
+              <span className="section-kicker">Creator Inbox</span>
+              <h2>{actionSummary.title}</h2>
+              <p>{actionSummary.helper}</p>
+            </div>
+            <div className="account-inbox-counts">
+              <span>
+                <strong>{actionSummary.urgentCount}</strong>
+                needs revision
+              </span>
+              <span>
+                <strong>{actionSummary.pendingCount}</strong>
+                in review
+              </span>
+              <span>
+                <strong>{actionSummary.publishedCount}</strong>
+                live
+              </span>
+            </div>
+          </section>
+
+          {handoffWorkId && !handoffDismissed ? (
+            <section className="account-handoff-panel" aria-live="polite">
+              <div>
+                <span className="section-kicker">Submission received</span>
+                <h2>
+                  {handoffWork ? handoffWork.title : "Your latest submission"}
+                </h2>
+                <p>
+                  {handoffWork
+                    ? getHandoffMessage(handoffWork)
+                    : "The new work is being loaded into your account. Refresh if it does not appear in a moment."}
+                </p>
+              </div>
+              <div className="account-handoff-actions">
+                {handoffWork ? (
+                  <a className="ghost-button" href={`#work-${handoffWork.id}`}>
+                    <Inbox size={17} aria-hidden="true" />
+                    View status
+                  </a>
+                ) : null}
+                <button
+                  className="ghost-button"
+                  type="button"
+                  onClick={() => setHandoffDismissed(true)}
+                >
+                  <X size={17} aria-hidden="true" />
+                  Dismiss
+                </button>
+              </div>
+            </section>
+          ) : null}
+
+          <section
+            className="account-management-panel"
+            aria-label="Work management"
+          >
+            <div className="account-management-heading">
+              <div>
+                <span className="section-kicker">Work Manager</span>
+                <h2>Submission command center</h2>
+                <p>
+                  Filter your works by status, follow the next recommended
+                  action, and open the live or playable route.
+                </p>
+              </div>
+              <Link className="solid-button" href="/upload">
+                <Upload size={17} aria-hidden="true" />
+                New Work
+              </Link>
+            </div>
+
+            <div className="account-priority-grid">
+              {priorityActions.map((item) => (
+                <div
+                  className={`account-priority-card is-${item.tone}`}
+                  key={item.label}
+                >
+                  {item.icon === "live" ? (
+                    <CheckCircle2 size={18} aria-hidden="true" />
+                  ) : item.icon === "review" ? (
+                    <Clock3 size={18} aria-hidden="true" />
+                  ) : (
+                    <Inbox size={18} aria-hidden="true" />
+                  )}
+                  <div>
+                    <span>{item.label}</span>
+                    <strong>{item.value}</strong>
+                    <small>{item.helper}</small>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div
+              className="account-status-tabs"
+              aria-label="Filter works by status"
+            >
+              {allStatusFilters.map((status) => (
+                <button
+                  className={
+                    statusFilter === status
+                      ? "account-status-tab is-active"
+                      : "account-status-tab"
+                  }
+                  type="button"
+                  onClick={() => setStatusFilter(status)}
+                  key={status}
+                >
+                  <span>
+                    {status === "all" ? "All" : statusMeta[status].label}
+                  </span>
+                  <strong>
+                    {status === "all" ? works.length : counts[status]}
+                  </strong>
+                </button>
+              ))}
+            </div>
+          </section>
+
+          {loadState === "loading" ? (
+            <div className="account-empty">
+              <strong>Loading submissions</strong>
+              <p>Checking your latest review status.</p>
+            </div>
+          ) : works.length ? (
+            <div className="account-list">
+              {visibleWorks.length ? null : (
+                <div className="account-empty">
+                  <strong>No works in this status</strong>
+                  <p>
+                    Choose another status tab or submit a new work when you are
+                    ready.
+                  </p>
+                </div>
+              )}
+              {visibleWorks.map((work) => {
+                const action = getWorkAction(work);
+                const progressSteps = getWorkProgressSteps(work);
+
+                return (
+                  <article
+                    className={
+                      work.id === handoffWorkId && !handoffDismissed
+                        ? "account-work is-highlighted"
+                        : "account-work"
+                    }
+                    id={`work-${work.id}`}
+                    key={work.id}
+                  >
+                    {editingWorkId === work.id && workForm ? (
+                      <form
+                        className="account-work-editor"
+                        onSubmit={saveWork}
+                        noValidate
+                      >
+                        <div className="account-editor-heading">
+                          <div>
+                            <span className={`status-badge is-${work.status}`}>
+                              {statusMeta[work.status]?.label || work.status}
+                            </span>
+                            <h2>Edit submission</h2>
+                            <p>
+                              Save your changes as a draft or submit this
+                              version for review.
+                            </p>
+                          </div>
+                          <button
+                            className="ghost-button"
+                            type="button"
+                            onClick={stopEditingWork}
+                          >
+                            <X size={17} aria-hidden="true" />
+                            Cancel
+                          </button>
+                        </div>
+                        <div className="account-editor-grid">
+                          <div className="field">
+                            <label htmlFor={`work-title-${work.id}`}>
+                              Title
+                            </label>
+                            <input
+                              id={`work-title-${work.id}`}
+                              value={workForm.title}
+                              maxLength={80}
+                              onChange={(event) =>
+                                updateWorkForm("title", event.target.value)
+                              }
+                              required
+                            />
+                          </div>
+                          <div className="field">
+                            <label htmlFor={`work-category-${work.id}`}>
+                              Category
+                            </label>
+                            <select
+                              id={`work-category-${work.id}`}
+                              disabled
+                              value={workForm.category}
+                              onChange={(event) =>
+                                updateWorkForm("category", event.target.value)
+                              }
+                            >
+                              {categoryOptions.map(([id, label]) => (
+                                <option value={id} key={id}>
+                                  {label}
+                                </option>
+                              ))}
+                            </select>
+                          </div>
+                          <div className="field span-2">
+                            <label htmlFor={`work-summary-${work.id}`}>
+                              Short summary
+                            </label>
+                            <input
+                              id={`work-summary-${work.id}`}
+                              value={workForm.summary}
+                              maxLength={160}
+                              onChange={(event) =>
+                                updateWorkForm("summary", event.target.value)
+                              }
+                              required
+                            />
+                          </div>
+                          <div className="field">
+                            <label htmlFor={`work-demo-${work.id}`}>
+                              Demo URL
+                            </label>
+                            <input
+                              id={`work-demo-${work.id}`}
+                              value={workForm.demoUrl}
+                              onChange={(event) =>
+                                updateWorkForm("demoUrl", event.target.value)
+                              }
+                              required
+                            />
+                          </div>
+                          <div className="field">
+                            <label htmlFor={`work-cover-${work.id}`}>
+                              Cover image URL
+                            </label>
+                            <input
+                              id={`work-cover-${work.id}`}
+                              value={workForm.coverUrl}
+                              onChange={(event) =>
+                                updateWorkForm("coverUrl", event.target.value)
+                              }
+                              placeholder="https://... or leave blank"
+                            />
+                          </div>
+                          <div className="field">
+                            <label htmlFor={`work-tags-${work.id}`}>Tags</label>
+                            <input
+                              id={`work-tags-${work.id}`}
+                              value={workForm.tags}
+                              onChange={(event) =>
+                                updateWorkForm("tags", event.target.value)
+                              }
+                              placeholder="Codex, Canvas, Casual"
+                            />
+                          </div>
+                          <div className="field">
+                            <label htmlFor={`work-tools-${work.id}`}>
+                              Tool stack
+                            </label>
+                            <input
+                              id={`work-tools-${work.id}`}
+                              value={workForm.toolStack}
+                              maxLength={120}
+                              onChange={(event) =>
+                                updateWorkForm("toolStack", event.target.value)
+                              }
+                              required
+                            />
+                          </div>
+                          <div className="field span-2">
+                            <label htmlFor={`work-detail-${work.id}`}>
+                              How to play
+                            </label>
+                            <textarea
+                              id={`work-detail-${work.id}`}
+                              value={workForm.detail}
+                              maxLength={1200}
+                              onChange={(event) =>
+                                updateWorkForm("detail", event.target.value)
+                              }
+                              required
+                            />
+                          </div>
+                        </div>
+                        {workErrors.length ? (
+                          <div className="validation-list" role="alert">
+                            <strong>Before saving</strong>
+                            <ul>
+                              {workErrors.map((error) => (
+                                <li key={error}>{error}</li>
+                              ))}
+                            </ul>
+                          </div>
+                        ) : null}
+                        <div className="account-editor-actions">
+                          <button
+                            className="ghost-button"
+                            type="submit"
+                            value="draft"
+                            disabled={workSaveState === "saving"}
+                          >
+                            Save draft
+                          </button>
+                          <button
+                            className="solid-button"
+                            type="submit"
+                            disabled={workSaveState === "saving"}
+                          >
+                            <Save size={17} aria-hidden="true" />
+                            {workSaveState === "saving"
+                              ? "Saving"
+                              : "Submit for review"}
+                          </button>
+                        </div>
+                      </form>
+                    ) : (
+                      <>
+                        <div className="account-work-main">
+                          <div className="account-work-status-row">
+                            <span className={`status-badge is-${work.status}`}>
+                              {statusMeta[work.status]?.label || work.status}
+                            </span>
+                            <span
+                              className={`account-action-pill is-${action.tone}`}
+                            >
+                              <Inbox size={14} aria-hidden="true" />
+                              {action.label}
+                            </span>
+                          </div>
+                          <h2>{work.title}</h2>
+                          <p>{work.summary}</p>
+                          <div className="account-meta">
+                            <span>{labelCategory(work.category)}</span>
+                            <span>Submitted {formatDate(work.created_at)}</span>
+                            <span>
+                              Updated{" "}
+                              {formatDate(work.updated_at || work.created_at)}
+                            </span>
+                            {work.review_cycle ? (
+                              <span>Review round {work.review_cycle + 1}</span>
+                            ) : null}
+                            {work.resubmitted_at ? (
+                              <span>
+                                Resubmitted {formatDate(work.resubmitted_at)}
+                              </span>
+                            ) : null}
+                            {work.last_reviewed_at ? (
+                              <span>
+                                Reviewed {formatDate(work.last_reviewed_at)}
+                              </span>
+                            ) : null}
+                            <span>
+                              {statusMeta[work.status]?.helper ||
+                                "Status updated."}
+                            </span>
+                          </div>
+                          <div
+                            className="account-work-progress"
+                            aria-label={`${work.title} progress`}
+                          >
+                            {progressSteps.map((step) => (
+                              <span
+                                className={
+                                  step.ok
+                                    ? "is-done"
+                                    : step.current
+                                      ? "is-current"
+                                      : ""
+                                }
+                                key={step.label}
+                              >
+                                {step.ok ? (
+                                  <CheckCircle2 size={14} aria-hidden="true" />
+                                ) : (
+                                  <Clock3 size={14} aria-hidden="true" />
+                                )}
+                                {step.label}
+                              </span>
+                            ))}
+                          </div>
+                          {work.review_note ? (
+                            <div className="account-review-note">
+                              <strong>Review feedback</strong>
+                              <p>{work.review_note}</p>
+                            </div>
+                          ) : null}
+                          <div
+                            className={`account-next-step is-${action.tone}`}
+                          >
+                            <span className="account-next-kicker">
+                              {action.next}
+                            </span>
+                            <strong>{action.title}</strong>
+                            <p>{action.helper}</p>
+                            <ul className="account-action-list">
+                              {action.items.map((item) => (
+                                <li key={item}>{item}</li>
+                              ))}
+                            </ul>
+                          </div>
+                          <div className="account-work-details">
+                            <span>
+                              {work.tool_stack || "Tool stack not set"}
+                            </span>
+                            {work.tags.length ? (
+                              work.tags
+                                .slice(0, 4)
+                                .map((tag) => <span key={tag}>#{tag}</span>)
+                            ) : (
+                              <span>No tags yet</span>
+                            )}
+                          </div>
+                          {work.public_status === "published" ? (
+                            <div
+                              className="account-work-stats"
+                              aria-label={`${work.title} public signals`}
+                            >
+                              <span>
+                                <BarChart3 size={14} aria-hidden="true" />
+                                {formatNumber(work.views_count || 0)} views
+                              </span>
+                              <span>
+                                <Play size={14} aria-hidden="true" />
+                                {formatNumber(
+                                  (work.try_clicks_count || 0) +
+                                    (work.demo_opens_count || 0),
+                                )}{" "}
+                                opens
+                              </span>
+                              <span>
+                                <Heart size={14} aria-hidden="true" />
+                                {formatNumber(work.likes_count || 0)} likes
+                              </span>
+                              <span>
+                                <Share2 size={14} aria-hidden="true" />
+                                {formatNumber(
+                                  work.share_clicks_count || 0,
+                                )}{" "}
+                                shares
+                              </span>
+                            </div>
+                          ) : null}
+                        </div>
+                        <div className="account-work-actions">
+                          {work.category === "game" &&
+                          canEditWork(work.status) ? (
+                            <button
+                              className="ghost-button"
+                              type="button"
+                              onClick={() => startEditingWork(work)}
+                            >
+                              <Pencil size={17} aria-hidden="true" />
+                              {work.status === "needs_revision" ||
+                              work.status === "rejected" ||
+                              work.status === "hidden" ||
+                              work.review_note
+                                ? "Edit and Resubmit"
+                                : "Edit"}
+                            </button>
+                          ) : null}
+                          {work.category === "game" &&
+                          work.status === "pending" ? (
+                            <button
+                              className="ghost-button"
+                              type="button"
+                              onClick={() =>
+                                updateWorkVisibility(work, "withdraw")
+                              }
+                              disabled={
+                                statusActionId === `${work.id}:withdraw`
+                              }
+                            >
+                              <Undo2 size={17} aria-hidden="true" />
+                              {statusActionId === `${work.id}:withdraw`
+                                ? "Withdrawing"
+                                : "Withdraw"}
+                            </button>
+                          ) : null}
+
+                          {work.public_status === "published" ? (
+                            <>
+                              <Link
+                                className="ghost-button"
+                                href={`/works/${work.id}`}
+                              >
+                                <ExternalLink size={17} aria-hidden="true" />
+                                Public Page
+                              </Link>
+                              <Link
+                                className="solid-button"
+                                href={`/play/${work.id}`}
+                              >
+                                <Play size={17} aria-hidden="true" />
+                                TRY
+                              </Link>
+                            </>
+                          ) : work.demo_url ? (
+                            <Link
+                              className="ghost-button"
+                              href={work.demo_url}
+                              target="_blank"
+                              rel="noreferrer"
+                            >
+                              <ExternalLink size={17} aria-hidden="true" />
+                              Open Demo
+                            </Link>
+                          ) : null}
+                        </div>
+                      </>
+                    )}
+                  </article>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="account-empty">
+              <strong>No submissions yet</strong>
+              <p>Submit your first playable browser game for review.</p>
+              <Link className="solid-button" href="/upload">
+                <Send size={17} aria-hidden="true" />
+                Submit Work
+              </Link>
+            </div>
+          )}
+        </>
+      )}
+      {message && (
+        <div className="toast" role="status">
+          {message}
+        </div>
+      )}
+      {view !== "profile" && history.length > 0 && (
+        <section>
+          <h2>Review history</h2>
+          {history.map((event) => (
+            <p key={event.id}>
+              {works.find((w) => w.id === event.work_id)?.title} ·{" "}
+              {formatDate(event.happened_at)} · {event.action} {event.note}
+            </p>
+          ))}
+        </section>
+      )}
     </section>
   );
 }
@@ -1122,33 +1207,43 @@ const categoryOptions: Array<[Exclude<CategoryId, "all">, string]> = [
 ];
 
 function canEditWork(status: WorkStatus) {
-  return status === "draft" || status === "pending" || status === "rejected" || status === "hidden";
+  return status !== "in_review";
 }
 
 function getPriorityActions(works: AccountWorkRow[]) {
   const revisionCount = works.filter(needsCreatorRevision).length;
-  const pendingCount = works.filter((work) => work.status === "pending").length;
-  const liveCount = works.filter((work) => work.status === "published").length;
+  const pendingCount = works.filter(
+    (work) => work.status === "pending" || work.status === "in_review",
+  ).length;
+  const liveCount = works.filter(
+    (work) => work.public_status === "published",
+  ).length;
 
   return [
     {
       label: "Needs action",
       value: String(revisionCount),
-      helper: revisionCount ? "Revise these first so they can return to review." : "No review feedback is blocking you.",
+      helper: revisionCount
+        ? "Revise these first so they can return to review."
+        : "No review feedback is blocking you.",
       tone: revisionCount ? "urgent" : "good",
       icon: "action",
     },
     {
       label: "In review",
       value: String(pendingCount),
-      helper: pendingCount ? "Keep demos available while admin reviews them." : "No work is waiting for review right now.",
+      helper: pendingCount
+        ? "Keep demos available while admin reviews them."
+        : "No work is waiting for review right now.",
       tone: pendingCount ? "pending" : "muted",
       icon: "review",
     },
     {
       label: "Live portfolio",
       value: String(liveCount),
-      helper: liveCount ? "Open public pages, test TRY, and share the strongest work." : "Published works will appear here after approval.",
+      helper: liveCount
+        ? "Open public pages, test TRY, and share the strongest work."
+        : "Published works will appear here after approval.",
       tone: liveCount ? "good" : "muted",
       icon: "live",
     },
@@ -1157,13 +1252,21 @@ function getPriorityActions(works: AccountWorkRow[]) {
 
 function getActionSummary(works: AccountWorkRow[]) {
   const urgentCount = works.filter(needsCreatorRevision).length;
-  const pendingCount = works.filter((work) => work.status === "pending").length;
-  const publishedCount = works.filter((work) => work.status === "published").length;
+  const pendingCount = works.filter(
+    (work) => work.status === "pending" || work.status === "in_review",
+  ).length;
+  const publishedCount = works.filter(
+    (work) => work.public_status === "published",
+  ).length;
 
   if (urgentCount) {
     return {
-      title: urgentCount === 1 ? "1 work needs revision" : `${urgentCount} works need revision`,
-      helper: "Review feedback is waiting. Update the submission and send it back to the review queue.",
+      title:
+        urgentCount === 1
+          ? "1 work needs revision"
+          : `${urgentCount} works need revision`,
+      helper:
+        "Review feedback is waiting. Update the submission and send it back to the review queue.",
       urgentCount,
       pendingCount,
       publishedCount,
@@ -1172,8 +1275,12 @@ function getActionSummary(works: AccountWorkRow[]) {
 
   if (pendingCount) {
     return {
-      title: pendingCount === 1 ? "1 work is in review" : `${pendingCount} works are in review`,
-      helper: "Your latest submissions are waiting for admin review. Published works will appear here when approved.",
+      title:
+        pendingCount === 1
+          ? "1 work is in review"
+          : `${pendingCount} works are in review`,
+      helper:
+        "Your latest submissions are waiting for admin review. Published works will appear here when approved.",
       urgentCount,
       pendingCount,
       publishedCount,
@@ -1182,7 +1289,10 @@ function getActionSummary(works: AccountWorkRow[]) {
 
   if (publishedCount) {
     return {
-      title: publishedCount === 1 ? "1 work is live" : `${publishedCount} works are live`,
+      title:
+        publishedCount === 1
+          ? "1 work is live"
+          : `${publishedCount} works are live`,
       helper: "Your published works are visible on oeeco and ready to share.",
       urgentCount,
       pendingCount,
@@ -1221,6 +1331,8 @@ function getHandoffMessage(work: AccountWorkRow) {
 
 function sortAccountWorks(works: AccountWorkRow[]) {
   const priority: Record<WorkStatus, number> = {
+    needs_revision: 0,
+    in_review: 2,
     rejected: 0,
     hidden: 1,
     pending: 2,
@@ -1229,16 +1341,19 @@ function sortAccountWorks(works: AccountWorkRow[]) {
   };
 
   return [...works].sort((a, b) => {
-    const aPriority = needsCreatorRevision(a) ? -1 : priority[a.status] ?? 9;
-    const bPriority = needsCreatorRevision(b) ? -1 : priority[b.status] ?? 9;
+    const aPriority = needsCreatorRevision(a) ? -1 : (priority[a.status] ?? 9);
+    const bPriority = needsCreatorRevision(b) ? -1 : (priority[b.status] ?? 9);
     if (aPriority !== bPriority) return aPriority - bPriority;
 
-    return new Date(b.updated_at || b.created_at).getTime() - new Date(a.updated_at || a.created_at).getTime();
+    return (
+      new Date(b.updated_at || b.created_at).getTime() -
+      new Date(a.updated_at || a.created_at).getTime()
+    );
   });
 }
 
 function needsCreatorRevision(work: AccountWorkRow) {
-  return work.status === "rejected" || Boolean(work.review_note && work.status !== "published");
+  return work.status === "needs_revision";
 }
 
 function isResubmittedWork(work: AccountWorkRow) {
@@ -1247,7 +1362,10 @@ function isResubmittedWork(work: AccountWorkRow) {
 
 function getWorkProgressSteps(work: AccountWorkRow) {
   const submitted = work.status !== "draft";
-  const reviewed = work.status === "published" || work.status === "rejected" || work.status === "hidden";
+  const reviewed =
+    work.status === "published" ||
+    work.status === "rejected" ||
+    work.status === "hidden";
   const live = work.status === "published";
 
   return [
@@ -1275,20 +1393,30 @@ function getWorkAction(work: AccountWorkRow) {
       label: "Action needed",
       next: "Next: revise submission",
       title: "Revise and resubmit",
-      helper: "Use the review feedback above, update the submission, and send it back to pending review.",
-      items: ["Open the editor", "Address the review feedback", "Save and resubmit for review"],
+      helper:
+        "Use the review feedback above, update the submission, and send it back to pending review.",
+      items: [
+        "Open the editor",
+        "Address the review feedback",
+        "Save and resubmit for review",
+      ],
       tone: "urgent" as const,
     };
   }
 
-  if (work.status === "pending") {
+  if (work.status === "pending" || work.status === "in_review") {
     if (isResubmittedWork(work)) {
       return {
         label: "Resubmitted",
         next: "Next: follow-up review",
         title: `Review round ${(work.review_cycle || 0) + 1}`,
-        helper: "Your changes are back in the review queue. Keep the demo live while the update is checked.",
-        items: ["Wait for follow-up review", "Keep the updated demo reachable", "Watch for approval or new feedback"],
+        helper:
+          "Your changes are back in the review queue. Keep the demo live while the update is checked.",
+        items: [
+          "Wait for follow-up review",
+          "Keep the updated demo reachable",
+          "Watch for approval or new feedback",
+        ],
         tone: "pending" as const,
       };
     }
@@ -1297,8 +1425,13 @@ function getWorkAction(work: AccountWorkRow) {
       label: "In review",
       next: "Next: wait for review",
       title: "Waiting for review",
-      helper: "No action is needed right now. You can still edit details while it is pending.",
-      items: ["Keep the demo link live", "Edit only if something important changed", "Watch this page for approval or feedback"],
+      helper:
+        "No action is needed right now. You can still edit details while it is pending.",
+      items: [
+        "Keep the demo link live",
+        "Edit only if something important changed",
+        "Watch this page for approval or feedback",
+      ],
       tone: "pending" as const,
     };
   }
@@ -1308,8 +1441,13 @@ function getWorkAction(work: AccountWorkRow) {
       label: "Live",
       next: "Next: share or inspect",
       title: "Published on oeeco",
-      helper: "Open the public page or TRY route to share and inspect the live listing.",
-      items: ["Check the public page", "Open the TRY route", "Submit another work when ready"],
+      helper:
+        "Open the public page or TRY route to share and inspect the live listing.",
+      items: [
+        "Check the public page",
+        "Open the TRY route",
+        "Submit another work when ready",
+      ],
       tone: "good" as const,
     };
   }
@@ -1319,8 +1457,13 @@ function getWorkAction(work: AccountWorkRow) {
       label: "Hidden",
       next: "Next: revise or resubmit",
       title: "Currently hidden",
-      helper: "This work is not visible publicly. Edit it and resubmit when it is ready for review again.",
-      items: ["Review the current demo", "Edit details if needed", "Save and resubmit for review"],
+      helper:
+        "This work is not visible publicly. Edit it and resubmit when it is ready for review again.",
+      items: [
+        "Review the current demo",
+        "Edit details if needed",
+        "Save and resubmit for review",
+      ],
       tone: "muted" as const,
     };
   }
@@ -1330,12 +1473,19 @@ function getWorkAction(work: AccountWorkRow) {
     next: "Next: finish and submit",
     title: "Finish the draft",
     helper: "Complete the missing fields and submit it for review when ready.",
-    items: ["Fill in the required fields", "Confirm the public demo URL works", "Save and send it to review"],
+    items: [
+      "Fill in the required fields",
+      "Confirm the public demo URL works",
+      "Save and send it to review",
+    ],
     tone: "pending" as const,
   };
 }
 
-function getWorkStatusTransition(work: AccountWorkRow, action: WorkStatusAction) {
+function getWorkStatusTransition(
+  work: AccountWorkRow,
+  action: WorkStatusAction,
+) {
   if (action === "withdraw" && work.status === "pending") {
     return {
       fromStatus: "pending" as const,
@@ -1345,34 +1495,7 @@ function getWorkStatusTransition(work: AccountWorkRow, action: WorkStatusAction)
     };
   }
 
-  if (action === "hide" && work.status === "published") {
-    return {
-      fromStatus: "published" as const,
-      nextStatus: "hidden" as const,
-      confirm: "Hide this published work from public pages? You can edit and resubmit it later.",
-      success: "Work hidden from public pages.",
-    };
-  }
-
   return null;
-}
-
-function getVisibilityUpdateError(message: string) {
-  if (message.toLowerCase().includes("row-level security")) {
-    return "Status change was blocked by Supabase permissions. Run the creator withdraw/hide policy SQL, then try again.";
-  }
-
-  return message;
-}
-
-function isMissingAccountWorkColumnError(message: string) {
-  const normalized = message.toLowerCase();
-  return (
-    normalized.includes("review_note") ||
-    normalized.includes("review_cycle") ||
-    normalized.includes("resubmitted_at") ||
-    normalized.includes("last_reviewed_at")
-  );
 }
 
 function parseTags(value: string) {
@@ -1406,11 +1529,16 @@ function prepareWorkForm(form: WorkForm) {
   const errors: string[] = [];
 
   if (title.length < 3) errors.push("Add a title with at least 3 characters.");
-  if (summary.length < 20) errors.push("Add a short summary with at least 20 characters.");
-  if (detail.length < 30) errors.push("Add creator notes with at least 30 characters.");
-  if (!isHttpUrl(demoUrl)) errors.push("Add a valid public Demo URL starting with http or https.");
+  if (summary.length < 20)
+    errors.push("Add a short summary with at least 20 characters.");
+  if (detail.length < 30)
+    errors.push("Add creator notes with at least 30 characters.");
+  if (!isHttpUrl(demoUrl))
+    errors.push("Add a valid public Demo URL starting with http or https.");
   if (coverUrl && !isHttpUrl(coverUrl) && !coverUrl.startsWith("/")) {
-    errors.push("Use a valid cover image URL, a local path starting with /, or leave it blank.");
+    errors.push(
+      "Use a valid cover image URL, a local path starting with /, or leave it blank.",
+    );
   }
   if (!toolStack) errors.push("Add the tools used to build the work.");
   if (!tags.length) errors.push("Add at least one tag.");
@@ -1439,7 +1567,8 @@ function prepareProfileForm(form: ProfileForm) {
   if (!/^[a-zA-Z0-9_]{3,24}$/.test(username)) {
     return {
       ok: false as const,
-      message: "Username must be 3-24 characters using letters, numbers, or underscores.",
+      message:
+        "Username must be 3-24 characters using letters, numbers, or underscores.",
     };
   }
 
@@ -1502,7 +1631,8 @@ function isInternalTag(tag: string) {
 }
 
 function getProfileSaveError(message: string) {
-  if (message.toLowerCase().includes("duplicate")) return "That username is already taken.";
+  if (message.toLowerCase().includes("duplicate"))
+    return "That username is already taken.";
   if (message.toLowerCase().includes("violates check constraint")) {
     return "Check your username, display name, avatar URL, and bio length.";
   }

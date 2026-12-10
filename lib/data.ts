@@ -210,6 +210,11 @@ export function getCreator(id: string) {
   return creators[id] || { id, name: "Creator", handle: "", avatar: creators.neo.avatar, bio: "", followers: "" };
 }
 
+export function creatorPath(creator: Creator) {
+  const slug = creator.handle.replace(/^@/, "") || (creator.id === "oeeco-studio" ? creator.id : "");
+  return slug ? "/creators/" + encodeURIComponent(slug) : null;
+}
+
 export function getWorkCreator(work: Work) {
   return work.creator || getCreator(work.creatorId);
 }

@@ -1,18 +1,9 @@
-import type { Metadata } from "next";
-import { AccountClient } from "@/components/AccountClient";
+import { Workspace } from "@/components/Workspace";
 
-export const metadata: Metadata = {
+export const metadata = {
   title: "Account",
-  description: "Sign in to oeeco to track your submissions and review status.",
-  alternates: {
-    canonical: "/account",
-  },
-  robots: {
-    index: false,
-    follow: false,
-  },
+  robots: { index: false, follow: false },
 };
-
-export default function AccountPage() {
-  return <AccountClient />;
+export default function Page() {
+  return <Workspace area="account" />;
 }

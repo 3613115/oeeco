@@ -7,7 +7,7 @@ import { TrackedExternalLink } from "@/components/TrackedExternalLink";
 import { WorkReportButton } from "@/components/WorkReportButton";
 import { WorkShareButton } from "@/components/WorkShareButton";
 import { GamePage } from "@/components/arcade/GamePage";
-import { formatNumber, getWorkCreator, works, type Work } from "@/lib/data";
+import { creatorPath, formatNumber, getWorkCreator, works, type Work } from "@/lib/data";
 import { tagToSlug } from "@/lib/discovery";
 import { getRunnerPolicy } from "@/lib/play-runner";
 import { absoluteUrl, defaultOgImage, siteName, toAbsoluteUrl } from "@/lib/site";
@@ -98,6 +98,7 @@ export default async function WorkDetailPage({ params }: { params: Promise<{ id:
 
   const creator = getWorkCreator(work);
   const runnerPolicy = getRunnerPolicy(work.demoUrl);
+  const authorUrl = creatorPath(creator);
   const guide = workGuides[work.id];
   const summary = work.summary.trim();
   const instructions = work.detail.trim();
@@ -120,7 +121,7 @@ export default async function WorkDetailPage({ params }: { params: Promise<{ id:
     creator: {
       "@type": work.nativeGame ? "Organization" : "Person",
       name: creator.name,
-      url: absoluteUrl(`/creators/${creator.id}`),
+      url: authorUrl ? absoluteUrl(authorUrl) : undefined,
     },
     genre: work.type,
     keywords: work.tags.join(", "),
@@ -163,13 +164,13 @@ export default async function WorkDetailPage({ params }: { params: Promise<{ id:
         <div className="detail-body">
           <span className="section-kicker">{work.type}</span>
           <h1>{work.title}</h1>
-          <Link className="author-strip" href={`/creators/${creator.id}`}>
+          {authorUrl ? <Link className="author-strip" href={authorUrl}>
             <Image src={creator.avatar} width={46} height={46} alt="" />
             <span>
               <strong>{creator.name}</strong>
               {creator.handle ? <span>{creator.handle}</span> : null}
             </span>
-          </Link>
+          </Link> : <span>{creator.name}</span>}
           <p>{summary || instructions}</p>
           <div className="detail-actions">
             <Link className="solid-button" href={work.nativeGame ? `#play-${work.id}` : `/play/${work.id}`}>

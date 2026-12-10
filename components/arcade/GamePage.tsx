@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { SearchTrigger } from "./GameSearch";
 import { ChevronRight } from "lucide-react";
-import { getWorkCreator, type Work } from "@/lib/data";
+import { creatorPath, getWorkCreator, type Work } from "@/lib/data";
 import { asGame, gameCatalog } from "@/lib/game-catalog";
 import { getRunnerPolicy } from "@/lib/play-runner";
 import { absoluteUrl, toAbsoluteUrl } from "@/lib/site";
@@ -18,6 +18,7 @@ import { LittleHarborWork } from "@/components/little-harbor/LittleHarborWork";
 export async function GamePage({ work }: { work: Work }) {
   const game = asGame(work);
   const creator = getWorkCreator(work);
+  const authorUrl = creatorPath(creator);
   const guide =
     work.nativeGame &&
     {
@@ -81,7 +82,7 @@ export async function GamePage({ work }: { work: Work }) {
             ))}
           </div>
           <small>
-            By <Link href={`/creators/${work.creatorId}`}>{creator.name}</Link>
+            By {authorUrl ? <Link href={authorUrl}>{creator.name}</Link> : creator.name}
           </small>
         </div>
         <div>

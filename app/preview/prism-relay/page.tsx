@@ -1,3 +1,6 @@
+import { notFound } from "next/navigation";
+import { getPublicWork } from "@/lib/work-service";
+export const dynamic = "force-dynamic";
 import type { Metadata } from "next";
 import { PrismRelay } from "@/components/prism-relay/PrismRelay";
 
@@ -10,6 +13,7 @@ export const metadata: Metadata = {
   twitter: null,
 };
 
-export default function PrismRelayPage() {
+export default async function PrismRelayPage() {
+  if (!await getPublicWork("prism-relay")) notFound();
   return <PrismRelay />;
 }

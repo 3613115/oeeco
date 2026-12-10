@@ -15,10 +15,10 @@
 | --- | --- |
 | Product direction | Browser-game platform. The core direction is recorded in the [product and design plan](../product/OEECO_PLATFORM_CORE_PRODUCT_AND_DESIGN_PLAN.md). |
 | Existing production site | Game Platform V1 is live at [oeeco.com](https://oeeco.com). Production commit `332bf8b`, Vercel deployment `dpl_9pSP1xYKj19kpcUUHFFj3s7cCdhc`. |
-| Current milestone | Verified the official brand, eight playable games and the shared Most Played ranking in production. |
-| Latest product decision | Use the Owner-supplied letterforms, a `#F3F0F7` canvas, white surfaces and `#DED7E8` dividers. The games retain their own visuals. |
-| Open items | The signed-in Google callback needs an Owner account. Collector and Neon Drift Dodge still lack a confirmed start event. |
-| Next intended step | Owner signs in once on the production Account page and checks that it returns to My submissions. |
+| Current milestone | Dual Identity and Owner Administration V1 implemented and tested locally. Production runs Game Platform V1. |
+| Latest product decision | One Supabase account supports Player and Creator. A separately bound Owner reviews each game. Submissions use external game and media URLs. |
+| Open items | The Owner confirmed the Game Platform V1 Google callback. The new build still needs a real Google consent and return check. Production Owner binding requires a confirmed Auth UUID. Collector and Neon Drift Dodge still lack a confirmed platform start event. |
+| Next intended step | Project command reviews the local delivery. Production migration, Owner binding and deployment require separate Owner authorization. |
 
 **Snapshot accuracy rule:** Update this section whenever the project's
 actual state changes. Do not describe work as committed, deployed, or
@@ -186,6 +186,19 @@ Do not create an archive before it is needed.
 -   **Ranking:** Six games wrote one confirmed start each. Prism Relay replayed in the same browser without adding a second start. The totals appeared in a separate browser session.
 -   **Checks:** TypeScript, production build, 96 game tests, and both local and production site checks passed. All 84 previous sitemap URLs are present. Canonical tags, robots.txt and ads.txt passed.
 -   **Open:** Google authorization reached the provider. The Owner needs to complete one sign-in and check the return to My submissions. Collector and Neon Drift Dodge remain playable, with no ranking events from their published GitHub Pages builds.
+
+------------------------------------------------------------------------
+
+### 2026-12-09 --- Dual identity and Owner administration
+
+**Status** `PASS WITH GAPS` · **Delivery** `LOCAL`
+
+- Moved the original submission desk, profile and inbox to Creator Studio, opened Player Account, and replaced the shared-passcode dashboard with five Owner administration views. The [approved specification](../product/OEECO_DUAL_IDENTITY_AND_PLATFORM_ADMIN_SPEC.md) includes the coordinated release procedure.
+- The [incremental migration](../../supabase/migrations/20261210030000_dual_identity.sql) adds Creator membership, game versions, review events, public-version pointers, native visibility and private Owner binding. A read-only production check found 30 profiles, 17 works, 76 tags, six prior submitters and the single V1 migration. Both Storage buckets are public, with no object RLS policies. This release uses URL submissions.
+- A disposable PostgreSQL 18 rehearsal preserved original identifiers, relationships, review fields, timestamps and tag rows in representative fixtures. It produced six Creator memberships and 17 baseline versions, with no retrospective audit events. [Role checks](../../scripts/check-dual-identity.sql) used PostgreSQL roles and an isolated Supabase Auth/PostgREST stack for the browser flows. Production runs PostgreSQL 17.6.
+- Chrome verified Guest, Player, Creator and Owner at 1280, 390 and 320px, three callback destinations using local sessions, draft import and review through publication, visibility changes, and working UUID and previous-name redirects. The release comparison retained 82 exact sitemap paths, moved one eligible author to their username and omitted one author with only non-game works.
+- All eight games played, six reported starts, and Prism Relay restored a modified save after reload. TypeScript, the optimized Next.js build, 96 native-game checks, site readiness and public-page quality passed locally.
+- Remaining release work includes confirmation of the production Owner UUID, a separately authorized migration and deployment, and real Google sign-in on the new build. Production continues at `332bf8b`.
 
 ------------------------------------------------------------------------
 

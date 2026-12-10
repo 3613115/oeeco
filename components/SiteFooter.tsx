@@ -9,7 +9,6 @@ const platformLinks = [
   ["Blog", "/blog"],
   ["Case Studies", "/blog/topics/case-studies"],
   ["RSS Feed", "/blog/rss.xml"],
-  ["Submit Work", "/upload"],
   ["Account", "/account"],
 ];
 
@@ -50,6 +49,9 @@ export function SiteFooter() {
       </nav>
 
 
+      <nav className="footer-links" aria-label="For Creators">
+        <span>For Creators</span><Link href="/creator">Creator Studio</Link>
+      </nav>
       <nav className="footer-links" aria-label="Policy links">
         <span>Policies</span>
         {policyLinks.map(([label, href]) => (

@@ -36,6 +36,9 @@ for (const url of sitemapUrls) {
   const page = analyzeHtml(result.text);
   const normalizedCanonicalPath = page.canonical ? normalizePath(new URL(page.canonical, site).pathname) : "";
   const normalizedPagePath = normalizePath(path);
+  if (/^\/(account|creator|admin)(\/|$)/.test(normalizedPagePath)) {
+    failures.push(`${path} is a private workspace in the public sitemap`);
+  }
 
   if (!page.title) failures.push(`${path} is missing a <title>`);
   if (/not found|not-found|404/i.test(page.title)) failures.push(`${path} title looks like a not-found page`);
@@ -53,6 +56,15 @@ for (const url of sitemapUrls) {
       /class=["']arc-empty["']/i.test(result.text);
     if (!hasGameLinks && !hasEmptyRanking) {
       failures.push(`${path} has no game cards or valid ranking empty state`);
+    }
+  } else if (normalizedPagePath.startsWith("/creators/")) {
+    const portfolio = matchFirst(result.text, /<section\b[^>]*\bid="creator-works"[^>]*>([\s\S]*?)<\/section>/i);
+    if (!/<a\b[^>]*\bhref="\/works\/[^"]+"/i.test(portfolio) || !/<h1\b[^>]*>[^<]+<\/h1>/i.test(result.text)) {
+      failures.push(`${path} is missing its creator name or linked published games`);
+    }
+  } else if (normalizedPagePath === "/upload") {
+    if (!/playable browser game URL/i.test(page.visibleText) || !/href="\/guidelines"/i.test(result.text) || !/continue with google/i.test(page.visibleText)) {
+      failures.push("submission landing is missing its game requirements, guidelines or sign-in entry");
     }
   } else if (page.textLength < MIN_TEXT_LENGTH) {
     failures.push(`${path} appears thin (${page.textLength} visible text chars)`);

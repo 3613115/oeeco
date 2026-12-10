@@ -1,14 +1,11 @@
-import type { Metadata } from "next";
-import { UploadForm } from "@/components/UploadForm";
+import { Workspace } from "@/components/Workspace";
 
-export const metadata: Metadata = {
-  title: "Submit Work",
-  description: "Submit an AI-made game, web tool, interactive page, or creative experiment to oeeco.",
-  alternates: {
-    canonical: "/upload",
-  },
+export const metadata = {
+  title: "Submit a game",
+  description:
+    "Submit a playable browser game URL to OEECO. Create a creator profile, save a game draft and track feedback through Owner review.",
+  alternates: { canonical: "/upload" },
 };
-
-export default function UploadPage() {
-  return <UploadForm />;
+export default function Page() {
+  return <Workspace area="upload" />;
 }

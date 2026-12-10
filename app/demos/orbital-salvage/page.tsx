@@ -1,10 +1,10 @@
+import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { GamePage } from "@/components/arcade/GamePage";
 import { getPublicWork } from "@/lib/work-service";
 
 export const dynamic = "force-dynamic";
 
-import { OrbitalSalvage } from "@/components/OrbitalSalvage";
 
 export const metadata: Metadata = {
   title: "ORBITAL//SALVAGE",
@@ -15,5 +15,6 @@ export const metadata: Metadata = {
 
 export default async function OrbitalSalvagePage() {
   const work = await getPublicWork("8fcc2f29-d387-4a17-9ca9-872b4476a3b3");
-  return work?.category === "game" ? <GamePage work={work} /> : <OrbitalSalvage />;
+  if (!work) notFound();
+  return <GamePage work={work} />;
 }

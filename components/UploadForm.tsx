@@ -1,12 +1,11 @@
 "use client";
 
-import type { User } from "@supabase/supabase-js";
-import { CheckCircle, CircleUserRound, LogOut, RotateCcw, Send } from "lucide-react";
+import type { User, SupabaseClient } from "@supabase/supabase-js";
+import { CheckCircle, RotateCcw, Send } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import { categoryLabels, isCategoryId, type CategoryId } from "@/lib/data";
-import { getSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase";
 
 type Draft = {
   title: string;
@@ -20,7 +19,6 @@ type Draft = {
 };
 
 type SubmitState = "idle" | "loading" | "sent";
-type OAuthState = "idle" | "google";
 
 type SubmittedWork = {
   id: string;
@@ -51,62 +49,66 @@ const defaultDraft: Draft = {
   toolStack: "Codex",
 };
 
-const categoryOptions: Array<[Exclude<CategoryId, "all">, string]> = [
-  ["game", "Game"],
-  ["tool", "Tool"],
-  ["story", "Interactive"],
-  ["visual", "Visual"],
-  ["ai", "AI Experiment"],
-];
-
-export function UploadForm() {
-  const supabase = useMemo(() => getSupabaseBrowserClient(), []);
+export function UploadForm({
+  db: supabase,
+  user,
+}: {
+  db: SupabaseClient;
+  user: User;
+}) {
   const [draft, setDraft] = useState<Draft>(defaultDraft);
-  const [email, setEmail] = useState("");
-  const [user, setUser] = useState<User | null>(null);
+  const [legacy, setLegacy] = useState(false);
+  const [loaded, setLoaded] = useState(false);
+  const draftKey = "oeeco-upload-draft:" + user.id;
+  const requestKey = draftKey + ":request";
   const [message, setMessage] = useState("");
   const [errors, setErrors] = useState<string[]>([]);
   const [submitState, setSubmitState] = useState<SubmitState>("idle");
-  const [oauthState, setOauthState] = useState<OAuthState>("idle");
-  const [submittedWork, setSubmittedWork] = useState<SubmittedWork | null>(null);
+  const [submittedWork, setSubmittedWork] = useState<SubmittedWork | null>(
+    null,
+  );
 
   const tags = useMemo(() => parseTags(draft.tags), [draft.tags]);
   const previewCover = getPreviewCover(draft.coverUrl);
 
   useEffect(() => {
-    if (!supabase) return;
-
-    supabase.auth.getSession().then(({ data }) => {
-      setUser(data.session?.user ?? null);
-    });
-
-    const { data } = supabase.auth.onAuthStateChange((_event, session) => {
-      setUser(session?.user ?? null);
-    });
-
-    return () => data.subscription.unsubscribe();
-  }, [supabase]);
-
-  useEffect(() => {
-    const savedDraft = localStorage.getItem("oeeco-upload-draft");
-    if (!savedDraft) return;
-
     try {
-      const parsed = JSON.parse(savedDraft) as Partial<Draft>;
-      setDraft({
-        ...defaultDraft,
-        ...parsed,
-        category: parsed.category && isCategoryId(parsed.category) ? parsed.category : defaultDraft.category,
-      });
+      const value = localStorage.getItem(draftKey);
+      if (value)
+        setDraft({ ...defaultDraft, ...JSON.parse(value), category: "game" });
+      setLegacy(Boolean(localStorage.getItem("oeeco-upload-draft")));
     } catch {
-      localStorage.removeItem("oeeco-upload-draft");
+      setMessage("The previous draft could not be loaded.");
+    } finally {
+      setLoaded(true);
     }
-  }, []);
-
+  }, [draftKey]);
   useEffect(() => {
-    localStorage.setItem("oeeco-upload-draft", JSON.stringify(draft));
-  }, [draft]);
-
+    if (loaded) localStorage.setItem(draftKey, JSON.stringify(draft));
+  }, [draft, loaded, draftKey]);
+  function importDraft() {
+    try {
+      const value = localStorage.getItem("oeeco-upload-draft");
+      if (value) {
+        const old = JSON.parse(value);
+        if (old.category && old.category !== "game") {
+          setMessage(
+            "This legacy draft is not a game. Its original copy is preserved.",
+          );
+          return;
+        }
+        const imported = { ...defaultDraft, ...old, category: "game" };
+        localStorage.setItem(draftKey, JSON.stringify(imported));
+        setDraft(imported);
+      }
+      localStorage.removeItem("oeeco-upload-draft");
+      setLegacy(false);
+    } catch {
+      setMessage(
+        "This draft could not be imported. Its original copy is preserved.",
+      );
+    }
+  }
   function updateDraft(key: keyof Draft, value: string) {
     if (submitState === "sent") {
       setSubmitState("idle");
@@ -130,135 +132,68 @@ export function UploadForm() {
     setErrors([]);
   }
 
-  async function sendMagicLink(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-
-    if (!supabase) {
-      setMessage("Supabase is not configured yet.");
-      return;
-    }
-
-    const nextEmail = email.trim();
-    if (!nextEmail) {
-      setMessage("Enter your email first.");
-      return;
-    }
-
-    setSubmitState("loading");
-    const { error } = await supabase.auth.signInWithOtp({
-      email: nextEmail,
-      options: {
-        emailRedirectTo: `${window.location.origin}/upload`,
-      },
-    });
-    setSubmitState("idle");
-
-    setMessage(error ? error.message : "Magic link sent. Open your email to finish signing in.");
-  }
-
-  async function signInWithGoogle() {
-    if (!supabase || !isSupabaseConfigured) {
-      setMessage("Supabase is not configured yet.");
-      return;
-    }
-
-    setOauthState("google");
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: "google",
-      options: {
-        redirectTo: `${window.location.origin}/upload`,
-      },
-    });
-
-    if (error) {
-      setOauthState("idle");
-      setMessage(error.message);
-    }
-  }
-
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
+    const send =
+      ((event.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null)
+        ?.value !== "draft";
     const prepared = prepareSubmission(draft);
-    if (prepared.errors.length) {
-      setErrors(prepared.errors);
-      setMessage("");
+    const errors = send
+      ? prepared.errors
+      : draft.title.trim().length < 2 || draft.summary.trim().length < 2
+        ? ["Enter a title and summary to save a draft."]
+        : [];
+    if (errors.length) {
+      setErrors(errors);
       return;
     }
-
-    if (!supabase || !isSupabaseConfigured) {
-      localStorage.setItem(
-        "oeeco-upload-draft",
-        JSON.stringify({ ...draft, validatedAt: new Date().toISOString() }),
-      );
-      setMessage("Draft saved locally. Add Supabase environment variables to enable real submissions.");
-      return;
-    }
-
-    if (!user) {
-      setMessage("Sign in with email before submitting a work.");
-      return;
-    }
-
     setSubmitState("loading");
-    const { data: work, error } = await supabase
-      .from("works")
-      .insert({
-        creator_id: user.id,
-        title: prepared.data.title,
-        summary: prepared.data.summary,
-        description: prepared.data.detail,
-        category: prepared.data.category,
-        demo_url: prepared.data.demoUrl,
-        cover_url: prepared.data.coverUrl || "/assets/cover-upload.png",
-        tool_stack: prepared.data.toolStack,
-        status: "pending",
-      })
-      .select("id")
-      .single();
-
-    if (error || !work) {
+    const creationKey = localStorage.getItem(requestKey) || crypto.randomUUID();
+    localStorage.setItem(requestKey, creationKey);
+    const { data: id, error } = await supabase.rpc("save_game_version", {
+      p_work: null,
+      p_creation_key: creationKey,
+      p_expected: null,
+      p_submit: send,
+      p_payload: {
+        title: draft.title.trim(),
+        summary: draft.summary.trim(),
+        description: draft.detail.trim(),
+        demo_url: draft.demoUrl.trim(),
+        cover_url: draft.coverUrl.trim(),
+        tool_stack: draft.toolStack.trim(),
+        tags: prepared.data.tags,
+      },
+    });
+    if (error) {
+      setMessage(error.message);
       setSubmitState("idle");
-      setMessage(error?.message || "Submission failed. Please try again later.");
       return;
     }
-
-    if (prepared.data.tags.length) {
-      const { error: tagError } = await supabase.from("work_tags").insert(
-        prepared.data.tags.map((tag) => ({
-          work_id: work.id,
-          tag,
-        })),
-      );
-
-      if (tagError) {
-        setSubmitState("idle");
-        setMessage(`Work created, but tags were not saved: ${tagError.message}`);
-        return;
-      }
+    localStorage.removeItem(requestKey);
+    if (!send) {
+      localStorage.removeItem(draftKey);
+      location.assign("/creator/submissions?submitted=" + id);
+      return;
     }
-
     setSubmittedWork({
-      id: work.id,
+      id: id,
       title: prepared.data.title,
       category: prepared.data.category,
       tags: prepared.data.tags,
     });
     setSubmitState("sent");
     setMessage("Work submitted. It is now waiting for review.");
-    localStorage.removeItem("oeeco-upload-draft");
+    localStorage.removeItem(draftKey);
     reset(false);
-  }
-
-  async function signOut() {
-    await supabase?.auth.signOut();
-    setMessage("Signed out.");
   }
 
   function reset(clearMessage = true) {
     setDraft(defaultDraft);
+    localStorage.removeItem(requestKey);
     setErrors([]);
-    localStorage.removeItem("oeeco-upload-draft");
+    localStorage.removeItem(draftKey);
     if (clearMessage) {
       setMessage("");
       setSubmitState("idle");
@@ -277,47 +212,25 @@ export function UploadForm() {
           <span className="section-kicker">Submit Work</span>
           <h1 className="page-title">Submit to oeeco</h1>
           <p className="upload-help">
-            Sign in, describe your AI-made game, web tool, interactive page, or experiment, and send it into review.
+            Submit a playable browser game for Owner review.
           </p>
         </div>
 
-        {user ? (
-          <div className="surface detail-body">
-            <span className="section-kicker">Current account</span>
-            <p>{user.email}</p>
-            <button className="ghost-button" type="button" onClick={signOut}>
-              <LogOut size={17} aria-hidden="true" />
-              Sign out
+        {legacy && (
+          <div className="field">
+            <p>
+              A draft from this browser is available. Import it into{" "}
+              {user.email}?
+            </p>
+            <button
+              type="button"
+              className="ghost-button"
+              onClick={importDraft}
+            >
+              Import previous draft
             </button>
           </div>
-        ) : (
-          <form className="form-grid surface detail-body" onSubmit={sendMagicLink}>
-            <span className="section-kicker">Creator Login</span>
-            <button className="solid-button" type="button" onClick={signInWithGoogle} disabled={oauthState === "google"}>
-              <CircleUserRound size={17} aria-hidden="true" />
-              {oauthState === "google" ? "Connecting" : "Continue with Google"}
-            </button>
-            <div className="auth-divider">
-              <span>Email sign-in</span>
-            </div>
-            <div className="field">
-              <label htmlFor="email">Email</label>
-              <input
-                id="email"
-                name="email"
-                type="email"
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-                placeholder="you@example.com"
-                required
-              />
-            </div>
-            <button className="solid-button" type="submit" disabled={submitState === "loading"}>
-              Send magic link
-            </button>
-          </form>
         )}
-
         {submitState === "sent" && submittedWork ? (
           <div className="submission-success-panel" role="status">
             <div className="submission-success-heading">
@@ -325,7 +238,10 @@ export function UploadForm() {
               <div>
                 <span className="section-kicker">Submitted</span>
                 <h2>Submission received</h2>
-                <p>Your work is now in review. You can track its status from Creator Account.</p>
+                <p>
+                  Your work is now in review. You can track its status from
+                  Creator Studio.
+                </p>
               </div>
             </div>
             <div className="submission-success-meta">
@@ -333,7 +249,10 @@ export function UploadForm() {
               <span>{categoryLabels[submittedWork.category]}</span>
               <span>{submittedWork.tags.join(", ")}</span>
             </div>
-            <div className="submission-success-steps" aria-label="Submission review steps">
+            <div
+              className="submission-success-steps"
+              aria-label="Submission review steps"
+            >
               <span className="submission-success-step is-done">
                 <strong>Submitted</strong>
                 <small>Saved to your account</small>
@@ -350,22 +269,24 @@ export function UploadForm() {
             <div className="submission-success-note">
               <strong>What happens next</strong>
               <p>
-                The work is private while it is pending. If review feedback is added, it will appear in your account so
-                you can edit the submission and send it back to review.
+                The work is private while it is pending. If review feedback is
+                added, it will appear in your account so you can edit the
+                submission and send it back to review.
               </p>
             </div>
             <div className="submission-success-actions">
-              <Link className="solid-button" href={`/account?submitted=${submittedWork.id}`}>
+              <Link
+                className="solid-button"
+                href={`/creator/submissions?submitted=${submittedWork.id}`}
+              >
                 <CheckCircle size={17} aria-hidden="true" />
-                Track in Account
+                Track in Creator Studio
               </Link>
-              {user ? (
-                <Link className="ghost-button" href={`/creators/${user.id}`}>
-                  <CircleUserRound size={17} aria-hidden="true" />
-                  Public profile
-                </Link>
-              ) : null}
-              <button className="ghost-button" type="button" onClick={startAnotherSubmission}>
+              <button
+                className="ghost-button"
+                type="button"
+                onClick={startAnotherSubmission}
+              >
                 <RotateCcw size={17} aria-hidden="true" />
                 Submit another
               </button>
@@ -386,7 +307,9 @@ export function UploadForm() {
               onChange={(event) => updateDraft("title", event.target.value)}
               placeholder="Example: Neon Puzzle Run"
             />
-            <span className="form-hint">{draft.title.trim().length}/80 characters</span>
+            <span className="form-hint">
+              {draft.title.trim().length}/80 characters
+            </span>
           </div>
           <div className="field">
             <label htmlFor="summary">Short summary</label>
@@ -400,7 +323,9 @@ export function UploadForm() {
               onChange={(event) => updateDraft("summary", event.target.value)}
               placeholder="Tell viewers why it is worth opening"
             />
-            <span className="form-hint">{draft.summary.trim().length}/160 characters</span>
+            <span className="form-hint">
+              {draft.summary.trim().length}/160 characters
+            </span>
           </div>
           <div className="field">
             <label htmlFor="demoUrl">Demo URL</label>
@@ -413,22 +338,9 @@ export function UploadForm() {
               placeholder="https://..."
               required
             />
-            <span className="form-hint">Use a public, inspectable page. Private links may be rejected.</span>
-          </div>
-          <div className="field">
-            <label htmlFor="category">Category</label>
-            <select
-              id="category"
-              name="category"
-              value={draft.category}
-              onChange={(event) => updateDraft("category", event.target.value)}
-            >
-              {categoryOptions.map(([id, label]) => (
-                <option value={id} key={id}>
-                  {label}
-                </option>
-              ))}
-            </select>
+            <span className="form-hint">
+              Use a public, inspectable page. Private links may be rejected.
+            </span>
           </div>
           <div className="field">
             <label htmlFor="tags">Tags</label>
@@ -439,7 +351,9 @@ export function UploadForm() {
               onChange={(event) => updateDraft("tags", event.target.value)}
               placeholder="Codex, Canvas, Casual"
             />
-            <span className="form-hint">{tags.length}/8 tags. Separate with commas.</span>
+            <span className="form-hint">
+              {tags.length}/8 tags. Separate with commas.
+            </span>
           </div>
           <div className="field">
             <label htmlFor="toolStack">Tool stack</label>
@@ -462,10 +376,12 @@ export function UploadForm() {
               onChange={(event) => updateDraft("coverUrl", event.target.value)}
               placeholder="https://... or leave blank"
             />
-            <span className="form-hint">Optional. If empty, oeeco uses a default review cover.</span>
+            <span className="form-hint">
+              Optional. If empty, oeeco uses a default review cover.
+            </span>
           </div>
           <div className="field">
-            <label htmlFor="detail">Creator notes</label>
+            <label htmlFor="detail">How to play</label>
             <textarea
               id="detail"
               name="detail"
@@ -474,9 +390,11 @@ export function UploadForm() {
               maxLength={1200}
               value={draft.detail}
               onChange={(event) => updateDraft("detail", event.target.value)}
-              placeholder="Share what you used, how you built it, and who should try it"
+              placeholder="Describe the controls and how to play."
             />
-            <span className="form-hint">{draft.detail.trim().length}/1200 characters</span>
+            <span className="form-hint">
+              {draft.detail.trim().length}/1200 characters
+            </span>
           </div>
           {errors.length ? (
             <div className="validation-list" role="alert">
@@ -489,25 +407,53 @@ export function UploadForm() {
             </div>
           ) : null}
           <div className="form-actions">
-            <button className="solid-button" type="submit" disabled={submitState === "loading"}>
+            <button
+              className="ghost-button"
+              type="submit"
+              value="draft"
+              disabled={submitState === "loading"}
+            >
+              Save draft
+            </button>
+            <button
+              className="solid-button"
+              type="submit"
+              disabled={submitState === "loading"}
+            >
               <Send size={17} aria-hidden="true" />
               {submitState === "loading" ? "Submitting" : "Submit for review"}
             </button>
-            <button className="ghost-button" type="button" onClick={() => reset()}>
+            <button
+              className="ghost-button"
+              type="button"
+              onClick={() => reset()}
+            >
               <RotateCcw size={17} aria-hidden="true" />
               Reset
             </button>
           </div>
-          {message ? <div className="toast" role="status">{message}</div> : null}
+          {message ? (
+            <div className="toast" role="status">
+              {message}
+            </div>
+          ) : null}
         </form>
       </div>
 
       <aside className="preview-card">
-        <Image src={previewCover} width={640} height={400} alt="Submission preview" />
+        <Image
+          src={previewCover}
+          width={640}
+          height={400}
+          alt="Submission preview"
+        />
         <div>
           <span className="section-kicker">Preview Card</span>
           <h2>{draft.title || "Your work will appear here"}</h2>
-          <p>{draft.summary || "Cover, title, summary, tags, and a playable link form your oeeco card."}</p>
+          <p>
+            {draft.summary ||
+              "Cover, title, summary, tags, and a playable link form your oeeco card."}
+          </p>
           <div className="submission-checklist">
             <span>{categoryLabels[draft.category]}</span>
             <span>{draft.toolStack.trim() || "Tool stack"}</span>
@@ -541,7 +487,10 @@ function parseTags(value: string) {
     .slice(0, 8);
 }
 
-function prepareSubmission(draft: Draft): { data: PreparedSubmission; errors: string[] } {
+function prepareSubmission(draft: Draft): {
+  data: PreparedSubmission;
+  errors: string[];
+} {
   const title = draft.title.trim();
   const summary = draft.summary.trim();
   const detail = draft.detail.trim();
@@ -552,11 +501,18 @@ function prepareSubmission(draft: Draft): { data: PreparedSubmission; errors: st
   const errors: string[] = [];
 
   if (title.length < 3) errors.push("Add a title with at least 3 characters.");
-  if (summary.length < 20) errors.push("Add a short summary with at least 20 characters.");
-  if (detail.length < 30) errors.push("Add creator notes with at least 30 characters.");
-  if (!isHttpUrl(demoUrl)) errors.push("Add a valid public Demo URL starting with http or https.");
-  if (coverUrl && !isHttpUrl(coverUrl) && !coverUrl.startsWith("/")) {
-    errors.push("Use a valid cover image URL, a local path starting with /, or leave it blank.");
+  if (summary.length < 20)
+    errors.push("Add a short summary with at least 20 characters.");
+  if (detail.length < 30)
+    errors.push("Add play instructions with at least 30 characters.");
+  if (!isHttpUrl(demoUrl))
+    errors.push("Add a valid public Demo URL starting with http or https.");
+  if (
+    coverUrl &&
+    !isHttpUrl(coverUrl) &&
+    coverUrl !== "/assets/cover-upload.png"
+  ) {
+    errors.push("Use a valid cover image URL or leave it blank.");
   }
   if (!toolStack) errors.push("Add the tools used to build the work.");
   if (!tags.length) errors.push("Add at least one tag.");
@@ -588,6 +544,7 @@ function isHttpUrl(value: string) {
 function getPreviewCover(value: string) {
   const cover = value.trim();
   if (!cover) return "/assets/cover-upload.png";
-  if (cover.startsWith("/") || isHttpUrl(cover)) return cover;
+  if (cover === "/assets/cover-upload.png" || cover.startsWith("https://"))
+    return cover;
   return "/assets/cover-upload.png";
 }

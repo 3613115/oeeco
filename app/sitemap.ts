@@ -1,15 +1,15 @@
 import type { MetadataRoute } from "next";
 import { getAllBlogPosts } from "@/lib/blog-posts";
 import { getAllBlogTopics } from "@/lib/blog-topics";
-import { categories, works, type CategoryId } from "@/lib/data";
+import { categories, type CategoryId } from "@/lib/data";
 import { absoluteUrl } from "@/lib/site";
-import { getPublishedWorks } from "@/lib/work-service";
+import { getHomeWorks } from "@/lib/work-service";
 
 export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const publishedWorks = await getPublishedWorks();
-  const allWorksById = new Map([...publishedWorks, ...works].map((work) => [work.id, work]));
+  const publishedWorks = await getHomeWorks();
+  const allWorksById = new Map(publishedWorks.map((work) => [work.id, work]));
   const now = new Date();
 
   const staticRoutes: MetadataRoute.Sitemap = [
@@ -93,9 +93,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
   ];
 
-  const creatorIds = Array.from(new Set(Array.from(allWorksById.values()).map((work) => work.creatorId)));
-  const creatorRoutes: MetadataRoute.Sitemap = creatorIds.map((id) => ({
-    url: absoluteUrl(`/creators/${id}`),
+  const creatorKeys = new Set(publishedWorks.filter(work => work.category === "game")
+    .map(work => work.creator?.handle?.replace(/^@/, "") || work.creatorId));
+  const creatorRoutes: MetadataRoute.Sitemap = [...creatorKeys].map(key => ({
+    url: absoluteUrl(`/creators/${key}`),
     lastModified: now,
     changeFrequency: "weekly",
     priority: 0.6,

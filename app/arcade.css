@@ -647,7 +647,7 @@ body:has(.arc-page, .account-shell) .app-shell {
   margin-bottom: 20px;
 }
 .site-footer {
-  grid-template-columns: 2fr 1fr 1fr;
+  grid-template-columns: 2fr repeat(3, minmax(0, 1fr));
   background: var(--brand-surface);
   border: 1px solid var(--brand-border);
   border-radius: 16px;
