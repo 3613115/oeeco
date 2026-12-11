@@ -53,6 +53,7 @@ type WorkRow = {
   demo_opens_count?: number | null;
   share_clicks_count?: number | null;
   published_at?: string | null;
+  first_recorded_release_at?: string | null;
   created_at: string;
   updated_at?: string | null;
 };
@@ -277,7 +278,9 @@ async function hydrateWorks(rows: WorkRow[]): Promise<Work[]> {
       createdAt: row.created_at.slice(0, 10),
       publishedAt:
         row.published_at ??
-        previewCatalog.find((game) => game.id === row.id)?.publishedAt,
+        previewCatalog.find((game) => game.id === row.id)?.publishedAt ??
+        row.first_recorded_release_at ??
+        undefined,
       summary: row.summary,
       detail: row.description || row.summary,
       demoUrl: row.demo_url,

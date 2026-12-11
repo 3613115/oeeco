@@ -9,6 +9,7 @@
     "typecheck": "tsc --noEmit",
     "check:site": "node scripts/check-site-readiness.mjs",
     "check:quality": "node scripts/check-public-quality.mjs",
+    "test:historical-latest": "node scripts/check-historical-latest.mjs",
     "test:prism-relay": "tsc --ignoreConfig --strict --types node --target ES2022 --module Node16 --outDir node_modules/.cache/prism-relay-tests lib/prism-relay/game.test.ts && node ./node_modules/.cache/prism-relay-tests/game.test.js",
     "test:hopscape": "node node_modules/typescript/bin/tsc --ignoreConfig --strict --types node --target ES2022 --module Node16 --rootDir lib/hopscape --outDir node_modules/.cache/hopscape-tests lib/hopscape/game.test.ts && node ./node_modules/.cache/hopscape-tests/game.test.js",
     "test:little-harbor": "node node_modules/typescript/bin/tsc --ignoreConfig --strict --types node --target ES2022 --module Node16 --rootDir lib/little-harbor --outDir node_modules/.cache/little-harbor-tests lib/little-harbor/game.test.ts && node ./node_modules/.cache/little-harbor-tests/game.test.js"

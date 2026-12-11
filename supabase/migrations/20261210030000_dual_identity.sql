@@ -42,7 +42,12 @@ select w.id,1,w.status::text,jsonb_build_object(
   'tags',coalesce((select jsonb_agg(t.tag order by t.id) from public.work_tags t where t.work_id=w.id and t.tag not like 'oeeco:%'),'[]'::jsonb)
 ),true from public.works w;
 alter table public.works disable trigger works_updated_at;
-update public.works w set public_version_id=v.id from public.work_versions v
+update public.works w set public_version_id=v.id,
+  -- The V1 catalog used the review date for published games. For hidden
+  -- games it can be the takedown date, which is not a publication date.
+  published_at=case when w.category='game' and w.status='published' and isfinite(w.last_reviewed_at)
+    then w.last_reviewed_at end
+from public.work_versions v
 where v.work_id=w.id and w.status in ('published','hidden');
 alter table public.works enable trigger works_updated_at;
 
@@ -95,9 +100,15 @@ create policy events_read on public.work_review_events for select to authenticat
 -- Deliberately owner-executed, read-only public projections: explicit allowlists
 -- and eligibility predicates, no access to private rows or review columns.
 create view public.published_catalog with (security_barrier=true) as
-select id,creator_id,title,summary,description,category,cover_url,demo_url,tool_stack,published_at,
-  views_count,likes_count,collections_count,try_clicks_count,demo_opens_count,share_clicks_count,created_at
-from public.works where status='published' and public_version_id is not null;
+select w.id,w.creator_id,w.title,w.summary,w.description,w.category,w.cover_url,w.demo_url,w.tool_stack,w.published_at,
+  w.views_count,w.likes_count,w.collections_count,w.try_clicks_count,w.demo_opens_count,w.share_clicks_count,w.created_at,
+  -- A legacy game can lack an original date. A later approval is a known
+  -- release, but it must not be recorded as that game's original publication.
+  case when w.category='game' and w.published_at is null then (
+    select e.happened_at from public.work_review_events e
+    where e.work_id=w.id and e.action='approve' order by e.id limit 1
+  ) end as first_recorded_release_at
+from public.works w where w.status='published' and w.public_version_id is not null;
 create view public.public_creators with (security_barrier=true) as
 select p.id,p.username,p.display_name,p.avatar_url,p.bio from public.profiles p
 join public.creator_members c on c.user_id=p.id where exists(
