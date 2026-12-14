@@ -15,10 +15,10 @@
 | --- | --- |
 | Product direction | Browser-game platform. The core direction is recorded in the [product and design plan](../product/OEECO_PLATFORM_CORE_PRODUCT_AND_DESIGN_PLAN.md). |
 | Existing production site | Game Platform V1 is live at [oeeco.com](https://oeeco.com). Production commit `332bf8b`, Vercel deployment `dpl_9pSP1xYKj19kpcUUHFFj3s7cCdhc`. |
-| Current milestone | Dual Identity and Owner Administration V1 implemented and tested locally. Production runs Game Platform V1. |
+| Current milestone | The accepted 36-hole Thimble Greens game and [release plan](../thimble-greens/RELEASE_PREPARATION.md) are committed locally on `main`. Production release is pending. |
 | Latest product decision | One Supabase account supports Player and Creator. A separately bound Owner reviews each game. Submissions use external game and media URLs. |
 | Open items | The Owner confirmed the Game Platform V1 Google callback. The new build still needs a real Google consent and return check. Production Owner binding requires a confirmed Auth UUID. Collector and Neon Drift Dodge still lack a confirmed platform start event. |
-| Next intended step | Project command reviews the local delivery. Production migration, Owner binding and deployment require separate Owner authorization. |
+| Next intended step | Obtain separate Owner authorization for Thimble Greens registration, deployment and production verification. |
 
 **Snapshot accuracy rule:** Update this section whenever the project's
 actual state changes. Do not describe work as committed, deployed, or
@@ -199,6 +199,49 @@ Do not create an archive before it is needed.
 - Chrome verified Guest, Player, Creator and Owner at 1280, 390 and 320px, three callback destinations using local sessions, draft import and review through publication, visibility changes, and working UUID and previous-name redirects. The release comparison retained 82 exact sitemap paths, moved one eligible author to their username and omitted one author with only non-game works.
 - All eight games played, six reported starts, and Prism Relay restored a modified save after reload. TypeScript, the optimized Next.js build, 96 native-game checks, site readiness and public-page quality passed locally.
 - Remaining release work includes confirmation of the production Owner UUID, a separately authorized migration and deployment, and real Google sign-in on the new build. Production continues at `332bf8b`.
+
+------------------------------------------------------------------------
+
+### 2026-12-14 --- Thimble Greens
+
+**Status** `PASS` · **Delivery** `LOCAL`
+
+- Built an 18-hole miniature golf game across The Greenhouse, Clockwork Garden and Moonlit Grove. Added fixed-step physics, touch and mouse controls, audio, local recovery, medals and eight achievements.
+- Integrated the existing player, catalog, guide and start reporting, with original cover art and a silent gameplay MP4. The local catalog contains nine games.
+- Passed type checking, 24 game tests, 96 existing native-game tests and three complete Chrome campaigns at 1280, 390 and 320 px. Mobile results use touch emulation. Physical Android performance remains unverified.
+- [Implementation and verification](../../THIMBLE_GREENS_IMPLEMENTATION_REPORT.md) · [Course guide](../thimble-greens/COURSE_GUIDE.md). No commit, deployment or production database change.
+
+------------------------------------------------------------------------
+
+### 2026-12-14 --- Thimble Greens physics and putting
+
+**Status** `LOCAL UPGRADE COMPLETE — READY FOR OWNER REVIEW` · Not deployed
+
+- Replaced the previous collision solver with Rapier 2D 0.21.0 and added terrain-specific rolling, displacement-based dimple rotation, backward pulls and a separate prediction world. Preserved course geometry, par, saves, platform media and the game URL.
+- Added eight recorded putts and a recorded cup, with [CC0 sources and credits](../../public/assets/thimble-greens/CREDITS.txt). Updated the [course guide](../thimble-greens/COURSE_GUIDE.md).
+- Passed 36 game tests, 96 other game tests, the local fixture build, historical catalog, site readiness and public quality checks. All 18 holes passed at 1280, 390 and 320 px. The mobile runs used Chrome touch emulation.
+- [Implementation, calibration and measurements](../../THIMBLE_GREENS_IMPLEMENTATION_REPORT.md). Physical Android testing remains open. No commit, push, production change or Android package.
+
+------------------------------------------------------------------------
+
+### 2026-12-14 --- Thimble Greens expands to 36 holes
+
+**Status** `LOCAL 36-HOLE EXPANSION COMPLETE — READY FOR OWNER REVIEW`
+
+- Preserved Adventure holes 1–18, the v1 save key and the eight existing awards. Any finish on all 18 unlocks Expert. Holes 19–36 use direction and power alone. Added platform rides, timed mechanisms, four achievements and three Master medals.
+- Completed 36/36 in Chrome at 1280 px with a mouse and at 390 and 320 px with emulated touch. Each final scorecard shows 39 + 68 = 107 strokes, six gold medals and all 12 awards. Passed 74 game tests, 96 other game tests, 26 player checks, mechanism audio checks, type checking and the local fixture build.
+- Updated the [gameplay preview](../../public/assets/arcade/thimble-greens.mp4), [guide](../thimble-greens/COURSE_GUIDE.md) and [report with scorecards](../../THIMBLE_GREENS_IMPLEMENTATION_REPORT.md). Physical Android remains unverified. No commit, push, deployment, production database change or store release.
+
+------------------------------------------------------------------------
+
+### 2026-12-14 --- Thimble Greens release preparation
+
+**Status** `PASS` · **Delivery** `COMMITTED` locally on `main`. Not deployed.
+
+- Isolated the accepted 36-hole game, assets, Rapier dependency, verification records and player integration. The [release plan](../thimble-greens/RELEASE_PREPARATION.md) identifies the commit and its production baseline.
+- Used the release commit's author time for Latest and the VideoGame publication date. A local production-mode fixture returned eight titles with the row absent or hidden and nine with it visible. TypeScript passed.
+- Rechecked the saved results for all three campaigns and reused the 170 recorded tests. Physical Android coverage remains open.
+- Step 2 needs separate Owner authorization for the push, native visibility row, deployment and live checks. No production access or changes.
 
 ------------------------------------------------------------------------
 

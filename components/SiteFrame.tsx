@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
 
 function useStandalonePreview() {
   const pathname = usePathname();
-  return pathname === "/preview/prism-relay" || pathname === "/preview/updraft" ||
+  return pathname === "/preview/thimble-greens" || pathname === "/preview/prism-relay" || pathname === "/preview/updraft" ||
     pathname === "/preview/little-harbor" || pathname === "/preview/hopscape";
 }
 

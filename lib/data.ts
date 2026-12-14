@@ -32,7 +32,7 @@ export type Work = {
   summary: string;
   detail: string;
   demoUrl?: string | null;
-  nativeGame?: "prism-relay" | "updraft" | "little-harbor" | "hopscape";
+  nativeGame?: "prism-relay" | "updraft" | "little-harbor" | "hopscape" | "thimble-greens";
   curation?: WorkCuration;
   comments: Array<[string, string, string]>;
   frame: "fishing" | "crm" | "story" | "garden" | "kitchen" | "clock" | "upload";
@@ -106,6 +106,29 @@ const oeecoStudio: Creator = {
 };
 
 export const works: Work[] = [
+  {
+    id: "thimble-greens",
+    title: "Thimble Greens",
+    type: "Game",
+    category: "game",
+    creatorId: oeecoStudio.id,
+    creator: oeecoStudio,
+    cover: "/assets/arcade/thimble-greens.webp",
+    tags: ["mini golf", "precision", "physics", "single-player"],
+    views: 0,
+    likes: 0,
+    collections: 0,
+    tryClicks: 0,
+    demoOpens: 0,
+    shares: 0,
+    tool: "Next.js, React, TypeScript, Rapier 2D, Canvas 2D, Web Audio",
+    createdAt: "2026-12-14",
+    summary: "Play 36 miniature golf holes across three gardens. Finish Adventure to unlock Expert, ride a brass lift and time the final eclipse without a trajectory guide.",
+    detail: "Press the white ball, pull back away from the target and release to putt. Pull farther for more power. Adventure shows your predicted path. Expert shows only the launch direction.",
+    nativeGame: "thimble-greens",
+    comments: [],
+    frame: "garden",
+  },
   {
     id: "hopscape",
     title: hopscapeTitle,

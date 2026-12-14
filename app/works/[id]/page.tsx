@@ -36,6 +36,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 
   const creator = getWorkCreator(work);
   const nativeTitles = {
+    "thimble-greens": "Thimble Greens – Mini Golf Adventure",
     "prism-relay": "Prism Relay – Optical Puzzle Game",
     updraft: "UPDRAFT – Gliding Platform Adventure",
     "little-harbor": "Little Harbor – Port Management Game",

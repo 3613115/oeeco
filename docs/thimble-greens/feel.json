@@ -1,0 +1,209 @@
+{
+  "chrome": "158.0.8127.108",
+  "results": [
+    {
+      "width": 390,
+      "height": 844,
+      "touch": true,
+      "version": "0.21.0",
+      "samples": [
+        {
+          "index": 0,
+          "rate": 0.9872772693634033
+        },
+        {
+          "index": 2,
+          "rate": 1.013588309288025
+        },
+        {
+          "index": 5,
+          "rate": 1.0297248363494873
+        },
+        {
+          "index": 6,
+          "rate": 1.0255579948425293
+        },
+        {
+          "index": 7,
+          "rate": 1.0229477882385254
+        }
+      ],
+      "hiddenEvents": 0,
+      "lifecycle": [
+        [
+          "blur",
+          "visible"
+        ]
+      ],
+      "cancel": true,
+      "ignoredSecondInput": true,
+      "pausedFrames": 0,
+      "resumePrediction": true,
+      "timing": {
+        "aim": {
+          "frames": 138,
+          "meanFps": 141.9,
+          "p95ms": 11.8
+        },
+        "rolling": {
+          "frames": 938,
+          "meanFps": 143.9,
+          "p95ms": 7.2
+        }
+      },
+      "expertTiming": {
+        "aim": {
+          "frames": 141,
+          "meanFps": 144,
+          "p95ms": 7.4
+        },
+        "rolling": {
+          "frames": 582,
+          "meanFps": 144,
+          "p95ms": 7.2
+        }
+      },
+      "legacyMigration": true,
+      "expertBackupRestore": true,
+      "expertRestart": true,
+      "expertKeyboardUnguided": true,
+      "errors": []
+    },
+    {
+      "width": 320,
+      "height": 640,
+      "touch": true,
+      "version": "0.21.0",
+      "samples": [
+        {
+          "index": 1,
+          "rate": 0.9358576536178589
+        },
+        {
+          "index": 2,
+          "rate": 0.96711665391922
+        },
+        {
+          "index": 4,
+          "rate": 0.9916190505027771
+        },
+        {
+          "index": 6,
+          "rate": 1.0528545379638672
+        },
+        {
+          "index": 7,
+          "rate": 1.0275501012802124
+        }
+      ],
+      "hiddenEvents": 0,
+      "lifecycle": [
+        [
+          "blur",
+          "visible"
+        ]
+      ],
+      "cancel": true,
+      "ignoredSecondInput": true,
+      "pausedFrames": 0,
+      "resumePrediction": true,
+      "timing": {
+        "aim": {
+          "frames": 138,
+          "meanFps": 144.8,
+          "p95ms": 11.5
+        },
+        "rolling": {
+          "frames": 921,
+          "meanFps": 143.5,
+          "p95ms": 7.2
+        }
+      },
+      "expertTiming": {
+        "aim": {
+          "frames": 141,
+          "meanFps": 144,
+          "p95ms": 7.4
+        },
+        "rolling": {
+          "frames": 499,
+          "meanFps": 144,
+          "p95ms": 7.2
+        }
+      },
+      "legacyMigration": true,
+      "expertBackupRestore": true,
+      "expertRestart": true,
+      "expertKeyboardUnguided": true,
+      "errors": []
+    },
+    {
+      "width": 1280,
+      "height": 900,
+      "touch": false,
+      "version": "0.21.0",
+      "samples": [
+        {
+          "index": 1,
+          "rate": 0.9555625915527344
+        },
+        {
+          "index": 3,
+          "rate": 1.0050582885742188
+        },
+        {
+          "index": 4,
+          "rate": 1.039370059967041
+        },
+        {
+          "index": 7,
+          "rate": 1.0564866065979004
+        },
+        {
+          "index": 6,
+          "rate": 1.0391725301742554
+        }
+      ],
+      "hiddenEvents": 0,
+      "lifecycle": [
+        [
+          "blur",
+          "visible"
+        ]
+      ],
+      "cancel": true,
+      "ignoredSecondInput": true,
+      "pausedFrames": 0,
+      "resumePrediction": true,
+      "timing": {
+        "aim": {
+          "frames": 100,
+          "meanFps": 144,
+          "p95ms": 11.8
+        },
+        "rolling": {
+          "frames": 923,
+          "meanFps": 144.2,
+          "p95ms": 7.2
+        }
+      },
+      "expertTiming": {
+        "aim": {
+          "frames": 69,
+          "meanFps": 144,
+          "p95ms": 7.1
+        },
+        "rolling": {
+          "frames": 271,
+          "meanFps": 144,
+          "p95ms": 7.2
+        }
+      },
+      "legacyMigration": true,
+      "expertBackupRestore": true,
+      "expertRestart": true,
+      "expertKeyboardUnguided": true,
+      "errors": []
+    }
+  ]
+}

@@ -94,6 +94,8 @@ export async function visibleNativeGames() {
     .eq("visible", true);
   if (error) throw new Error("Game visibility is unavailable.");
   const ids = new Set(data.map((row) => row.game_id));
+  // The unreleased native game is playable in local review without a production visibility row.
+  if (process.env.NODE_ENV === "development") ids.add("thimble-greens");
   return seedWorks.filter((work) => ids.has(work.id));
 }
 

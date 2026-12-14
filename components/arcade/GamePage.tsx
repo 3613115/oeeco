@@ -11,6 +11,7 @@ import { workGuides } from "@/lib/work-guides";
 import { GamePlayer } from "./GamePlayer";
 import { GameShelf } from "./Discovery";
 import { HopscapeWork } from "@/components/hopscape/HopscapeWork";
+import { ThimbleGreensWork } from "@/components/thimble-greens/ThimbleGreensWork";
 import { UpdraftWork } from "@/components/updraft/UpdraftWork";
 import { PrismRelayWork } from "@/components/prism-relay/PrismRelayWork";
 import { LittleHarborWork } from "@/components/little-harbor/LittleHarborWork";
@@ -22,6 +23,7 @@ export async function GamePage({ work }: { work: Work }) {
   const guide =
     work.nativeGame &&
     {
+      "thimble-greens": ThimbleGreensWork,
       "prism-relay": PrismRelayWork,
       hopscape: HopscapeWork,
       updraft: UpdraftWork,

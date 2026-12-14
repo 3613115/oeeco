@@ -1,0 +1,63 @@
+{
+  "checks": [
+    "Settings saved",
+    "Return to ball cancels",
+    "Pause holds an in-flight ball",
+    "Resume settles the shot once",
+    "Backup restores a corrupted primary and the exact lie",
+    "Restart current hole",
+    "Stroke limit and retry",
+    "Splash recovery and one penalty",
+    "Canvas fits 1280x900",
+    "Canvas fits 390x844",
+    "Canvas fits 320x640",
+    "Canvas fits 844x390",
+    "Canvas fits 640x320",
+    "Keyboard putt in landscape",
+    "Local catalog has original eight plus Thimble Greens",
+    "Sitemap includes all nine work URLs",
+    "Standard play redirect",
+    "Actual hover preview plays",
+    "Canonical metadata",
+    "VideoGame schema",
+    "Player fullscreen",
+    "Player reload retains progress",
+    "updraft player preserved",
+    "prism-relay player preserved",
+    "hopscape player preserved",
+    "little-harbor player preserved"
+  ],
+  "fps": [
+    {
+      "width": 1280,
+      "height": 900,
+      "meanFps": 144,
+      "p95ms": 7
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "meanFps": 144,
+      "p95ms": 7
+    },
+    {
+      "width": 320,
+      "height": 640,
+      "meanFps": 144,
+      "p95ms": 7
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "meanFps": 144,
+      "p95ms": 7.1
+    },
+    {
+      "width": 640,
+      "height": 320,
+      "meanFps": 144,
+      "p95ms": 7
+    }
+  ],
+  "errors": []
+}

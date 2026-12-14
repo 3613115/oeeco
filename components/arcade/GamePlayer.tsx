@@ -35,6 +35,10 @@ function loading({
   );
 }
 const engines = {
+  "thimble-greens": dynamic(
+    () => import("@/components/thimble-greens/ThimbleGreens").then((m) => m.ThimbleGreens),
+    { loading },
+  ),
   hopscape: dynamic(
     () => import("@/components/hopscape/Hopscape").then((m) => m.Hopscape),
     { loading },

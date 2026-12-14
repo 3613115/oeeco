@@ -1,0 +1,32 @@
+Thimble Greens • Local audio and engine credits
+
+The nine cuts in putts.wav use these two field recordings from Freesound.
+
+“putt.wav” by 170129, November 5, 2017
+https://freesound.org/people/170129/sounds/408260/
+Source https://cdn.freesound.org/previews/408/408260_7906405-hq.mp3
+SHA-256 99037bf384b9f018ba79302a9abce3ac44d2ef890163aa8f5837fcc3006e04c2
+License CC0 1.0 Universal, https://creativecommons.org/publicdomain/zero/1.0/
+Eight distinct strikes, cut to 200 ms each. Start times in the decoded source
+are grouped below by the relative strength of each transient.
+Light       2.188 s and 13.793 s
+Medium     11.608 s and  7.108 s
+Firm        3.833 s and  9.773 s
+Powerful    6.098 s and  1.178 s
+
+“golf_putting.wav” by inbeeld, August 16, 2006
+https://freesound.org/people/inbeeld/sounds/21878/
+Source https://cdn.freesound.org/previews/21/21878_119168-hq.mp3
+SHA-256 494e15088d8beae9fc13111144e5dfaa6e4c9a69012894980706c58952876a58
+License CC0 1.0 Universal, https://creativecommons.org/publicdomain/zero/1.0/
+The cup sound starts at 0.394 s in the decoded source and lasts 580 ms.
+
+Both creators dedicated their recordings under CC0, allowing commercial
+reuse and adaptation without required credit. Credits are included for provenance.
+Edits include trimming, 160 Hz high-pass filtering, fades, gain adjustment
+and conversion to mono 32 kHz 16-bit PCM. Playback uses small pitch and gain
+variations. Music, rolling textures and remaining cues are generated in Web Audio.
+
+Rapier 2D by Dimforge, @dimforge/rapier2d-compat 0.21.0
+https://github.com/dimforge/rapier
+Distributed under the Apache License 2.0. See RAPIER-LICENSE.txt.
