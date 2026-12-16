@@ -202,8 +202,8 @@ if (
     "migrations/20261210030000_dual_identity.sql",
   );
 }
-if (fs.existsSync("supabase/migrations/20261215090000_glowtail.sql"))
-  apply("glowtail_runs", "migrations/20261215090000_glowtail.sql");
+if (fs.existsSync("supabase/migrations/20261216131122_glowtail.sql"))
+  apply("glowtail_runs", "migrations/20261216131122_glowtail.sql");
 sql("notify pgrst, 'reload schema'");
 start(
   "rest",
