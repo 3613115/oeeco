@@ -50,6 +50,7 @@ type Member = Identity & {
   target: number;
   push: boolean;
   visibleFood?: Set<number>;
+  foodFocus?: string;
   full: boolean;
   skin: number;
   away: boolean;
@@ -609,6 +610,11 @@ export class Arena extends Room {
       const watch = w.snakes.get(m.watch);
       const focus =
         me.death && timed ? (watch && !watch.death ? watch : list[0]) : me;
+      // A spectator may switch to a completely different viewport between scans.
+      if (m.foodFocus !== focus.id) {
+        m.foodFocus = focus.id;
+        m.full = true;
+      }
       const frame: Frame = {
         energy: energyPercent(me),
         exhausted: me.exhausted,
@@ -697,6 +703,16 @@ export class Arena extends Room {
           m.visibleFood = next;
         } else frame.food = food;
         m.full = false;
+      } else if (m.visibleFood) {
+        // Between 5 Hz visibility scans, check only IDs already sent to this
+        // observer. A missing ID is final (collected or expired). An ID still
+        // in the world may simply have left the viewport.
+        for (const id of m.visibleFood) {
+          if (w.food.has(id)) continue;
+          m.visibleFood.delete(id);
+          frame.pickups ??= { add: [], remove: [] };
+          frame.pickups.remove.push(id);
+        }
       }
       c.send("frame", frame);
     }

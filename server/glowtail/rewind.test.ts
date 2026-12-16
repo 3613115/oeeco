@@ -8,6 +8,11 @@ import {
   speed,
   type Snake,
 } from "../../lib/glowtail/core";
+import type { Client } from "@colyseus/core";
+import type { Frame } from "../../lib/glowtail/progress";
+import { OnlineMotion } from "../../components/glowtail/motion";
+import { Arena } from "./arena";
+import { guestIdentity } from "./guest";
 import { CollisionHistory, LinkBudget, type SteeringReceipt } from "./rewind";
 
 const dt = 1000 / HZ;
@@ -272,4 +277,145 @@ test("crossing paths at different points along the body never kills either parti
   assert.equal(h.stats.accepted, 1);
   assert.equal(a.death + b.death, 0);
   assert.equal(a.kills + b.kills, 0);
+});
+
+// Exercise the actual per-observer encoder and OnlineMotion's next painted view.
+// No timer or socket is needed to control the tick at which a claim is made.
+function pickupRoom() {
+  const room = new Arena();
+  room.world = new World(512, false);
+  room.friends = true;
+  room.mode = "timed";
+  const history = new CollisionHistory(100);
+  function join(id: string, x: number, y: number) {
+    const motion = new OnlineMotion();
+    let last: Frame;
+    const client = {
+      sessionId: id,
+      enqueueRaw() {}, // Ignore unrelated lobby broadcasts.
+      send(type: string, frame: Frame) {
+        if (type !== "frame") return;
+        last = frame;
+        motion.ingest(frame, id, frame.entries ?? [], frame.tick * dt);
+      },
+    } as unknown as Client;
+    room.onJoin(client, {}, { ...guestIdentity(id), skin: 0, smooth: true });
+    room.clients.push(client);
+    const snake = place(room.world, id, x, y);
+    return {
+      snake, motion, client,
+      frame: () => last,
+      food: () => motion.paint(last.tick * dt, 0, false)!.food,
+    };
+  }
+  function snapshot(ticks = 1) {
+    room.phase = "playing";
+    run(room.world, history, ticks);
+    room.snapshots();
+  }
+  return { room, w: room.world, join, snapshot };
+}
+
+test("large snake clears multiple pickups on the next snapshot, even across two ticks", () => {
+  const { w, join, snapshot } = pickupRoom();
+  assert.ok(w.addFood({ x: 1073, y: 1000 }, 0, 1));
+  assert.ok(w.addFood({ x: 1081, y: 1000 }, 3, 12, 500));
+  const a = join("a", 1000, 1000);
+  const b = join("b", 1400, 1160);
+  const far = join("c", 4500, 2000);
+  a.snake.mass = a.snake.peak = 6000;
+  snapshot(4);
+  const old = a.frame();
+  assert.equal(a.food().length, 8);
+  assert.equal(b.food().length, 8);
+  assert.equal(far.food().length, 0);
+  snapshot(2);
+  assert.equal(a.snake.mass, 6013);
+  assert.equal(a.snake.eaten, 2);
+  assert.equal(b.snake.eaten, 0);
+  for (const viewer of [a, b]) {
+    assert.deepEqual(viewer.frame().pickups, { add: [], remove: [1, 2] });
+    assert.deepEqual(viewer.food(), []);
+  }
+  assert.equal(far.frame().pickups, undefined);
+  a.motion.ingest(old, "a", [], 7 * dt);
+  assert.deepEqual(a.food(), []);
+  for (let i = 0; i < 4; i++) {
+    snapshot();
+    assert.equal(a.frame().pickups, undefined);
+    assert.deepEqual(a.food(), []);
+  }
+  assert.equal(a.snake.eaten, 2);
+});
+
+test("a contested pickup credits only the nearest player, with stable ID tie-break", () => {
+  for (const [y, winner] of [[1016, "a"], [1018, "b"]] as const) {
+    const { w, join, snapshot } = pickupRoom();
+    assert.ok(w.addFood({ x: 1045, y }, 1, 10));
+    const b = join("b", 1000, 1032), a = join("a", 1000, 1000);
+    snapshot(3);
+    assert.equal(a.food().length, 4);
+    snapshot(2);
+    for (const s of [a, b]) {
+      const won = s.snake.id === winner;
+      assert.equal(s.snake.gold, +won);
+      assert.equal(s.snake.mass, won ? 110 : 100);
+      assert.equal(s.frame().stats?.[0], +won);
+      assert.equal(s.frame().ranked, false);
+      assert.deepEqual(s.frame().pickups?.remove, [1]);
+      assert.deepEqual(s.food(), []);
+    }
+    snapshot(2);
+    assert.equal(a.snake.eaten + b.snake.eaten, 1);
+    assert.equal(a.frame().pickups, undefined);
+  }
+});
+
+test("spectator switch and reconnect replace stale food, even with an empty viewport", () => {
+  const { room, w, join, snapshot } = pickupRoom();
+  assert.ok(w.addFood({ x: 1400, y: 1000 }, 0, 1));
+  assert.ok(w.addFood({ x: 4600, y: 2200 }, 0, 1));
+  const viewer = join("viewer", 3000, 3400);
+  join("a", 1000, 1000);
+  join("b", 4200, 2200);
+  viewer.snake.death = 1;
+  const member = room.members.get("viewer")!;
+  member.watch = "a";
+  snapshot(4);
+  assert.deepEqual(viewer.food(), [1400, 1000, 0, 1]);
+  member.watch = "b";
+  snapshot();
+  assert.ok(viewer.frame().pickups?.reset);
+  assert.deepEqual(viewer.food(), [4600, 2200, 0, 2]);
+  member.away = true;
+  w.removeFood(w.food.get(2)!);
+  snapshot();
+  viewer.motion.reset();
+  room.onReconnect(viewer.client);
+  snapshot();
+  assert.deepEqual(viewer.frame().pickups, { reset: true, add: [], remove: [] });
+  assert.deepEqual(viewer.food(), []);
+  member.watch = "a";
+  snapshot();
+  assert.deepEqual(viewer.food(), [1400, 1000, 0, 1]);
+});
+
+test("new pickups still wait for the normal scan while expired drops disappear immediately", () => {
+  const { w, join, snapshot } = pickupRoom();
+  assert.ok(w.addFood({ x: 1500, y: 1000 }, 3, 7, 15));
+  const a = join("a", 1000, 1000);
+  snapshot(13);
+  assert.deepEqual(a.food(), [1500, 1000, 3, 7]);
+  assert.ok(w.addFood({ x: 1300, y: 1000 }, 0, 1));
+  snapshot(2);
+  assert.deepEqual(a.frame().pickups, { add: [], remove: [1] });
+  assert.deepEqual(a.food(), []);
+  snapshot();
+  assert.equal(a.frame().pickups, undefined);
+  snapshot();
+  const added = a.frame().pickups!.add;
+  const offset = added.findIndex((id, i) => i % 5 === 0 && id === 2);
+  assert.deepEqual(added.slice(offset, offset + 5), [2, 1300, 1000, 0, 2]);
+  assert.equal(a.frame().pickups?.remove.length, 0);
+  assert.equal(a.snake.eaten, 0);
 });
