@@ -48,6 +48,36 @@ npm run game:update -- hopscape web --deploy=dpl_REPLACE
 
 只执行对应目标的命令。参数发布用 `--set` 生成版本内的环境默认值，沿用上次成功的其他覆盖。用 `--set=WAIT_SECONDS=default` 恢复默认。勿同时配置同名 Railway 变量，以免运行值覆盖镜像值。普通代码更新可省略 `--set`。这些命令不推送 Git、不运行 SQL、不管理付费资源。
 
+## GLOWTAIL 的 Railway 原生 GitHub 发布
+
+仅给 `glowtail-accounts` 连接 `3613115/oeeco` 的 `codex/railway-glowtail` 分支。该服务同时处理对战和账户。首次连接会构建，操作前核实没有进行中的对局，保留上一成功部署 ID、记录和包。不要将房间服务直接连接到网站的 `main`。该分支通过 `vercel.json` 关闭 Vercel 自动构建。
+
+使用仓库根目录的 `Dockerfile` 和现有 `/ready`。构建阶段复用定向测试、打包和 Timed 大厅检查，运行阶段仅带服务包和写入构建标记的入口。只在该服务设置以下 Watch Paths，每行一项。
+
+```text
+/Dockerfile
+/.dockerignore
+/server/glowtail/*.ts
+!/server/glowtail/railway.ts
+!/server/glowtail/*.test.ts
+/server/glowtail/railway/Dockerfile.accounts
+/lib/glowtail/core.ts
+/lib/glowtail/metrics.ts
+/lib/glowtail/progress.ts
+/scripts/glowtail/railway.mjs
+/package-lock.json
+/package.json
+/tsconfig.json
+```
+
+原生连接确认后，先跑 `npm run game:update -- glowtail server`，再将已验收提交快进推送到专用分支。原生镜像使用仓库内默认参数。若线上存在手动 `--set` 覆盖，先确认参数归属，继续用手动路径，避免推送恢复默认值。手动上传沿用原命令和两文件包。
+
+GitHub 自动部署成功后，在相同提交的干净工作树中执行以下只读登记。参数是切换前保留的 ID。核实来源、相邻版本、回滚可用性、运行标记和榜单后写入本地记录，不会再次部署。切换前后的记录留在同一工作树。核验失败先核对线上 ID，必要时用 Railway 恢复已知的前一成功部署。
+
+```sh
+npm run game:update -- glowtail server --record-github=PREVIOUS_RAILWAY_ID
+```
+
 ## 记录与回滚
 
 每次运行写入 `.tools/game-updates/<版本>/update.json`，包含时间、提交、改动文件、参数、测试步骤和前后部署 ID。本地检查没有云 ID。保管该目录以及 `.tools/glowtail/accounts-*` 构建包，换工作树或交接时一并保留最近成功的记录与包。云平台有保留期限，发布前检查上一版仍可用。

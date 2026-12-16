@@ -35,13 +35,16 @@ export function parse(args) {
       const key = "GLOW_TUNE_" + pair[1];
       assert(!Object.hasOwn(opts.set, key), "Repeated setting");
       opts.set[key] = pair[2];
-    } else if (/^--rollback=[a-zA-Z0-9_-]+$/.test(flag) && !opts.rollback)
+    } else if (target === "server" && /^--record-github=[a-f0-9-]{36}$/.test(flag) && !opts.github)
+      opts.github = flag.slice("--record-github=".length);
+    else if (/^--rollback=[a-zA-Z0-9_-]+$/.test(flag) && !opts.rollback)
       opts.rollback = flag.slice(11);
     else if (!opts.deploy && (target === "server" ? flag === "--deploy" : /^--deploy=dpl_[A-Za-z0-9]+$/.test(flag)))
       opts.deploy = target === "server" ? true : flag.slice(9);
     else throw Error("Invalid argument. See GAME_UPDATE_STANDARD.md");
   }
   assert(!(opts.rollback && (opts.deploy || Object.keys(opts.set).length)), "Rollback must run alone");
+  assert(!(opts.github && (opts.deploy || opts.rollback || Object.keys(opts.set).length)), "Record GitHub alone");
   return opts;
 }
 

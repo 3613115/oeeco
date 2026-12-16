@@ -84,6 +84,22 @@ export async function current(target) {
   return { id: live.id };
 }
 
+// Read-only. A GitHub build has already gone live, so uploading again would restart rooms.
+export function validateGitHub(rows, live, sha, previousId) {
+  const [head, previous] = rows.filter(d => !["FAILED","SKIPPED","CANCELED"].includes(d.status));
+  assert(head?.id === live.id && active(head.status) && head.meta?.commitHash === sha &&
+    head.meta?.repo === "3613115/oeeco" && head.meta?.branch === "codex/railway-glowtail",
+    "Expected the deployed GLOWTAIL GitHub revision");
+  assert(uuid.test(previousId) && previous?.id === previousId && previous.status === "REMOVED" &&
+    previousId !== live.id, "Previous deployment does not match");
+}
+
+export function githubPrevious(live, sha, previousId) {
+  validateGitHub(list(), live, sha, previousId);
+  assert(deployment(previousId).canRollback, "Previous deployment is no longer available");
+  return { id: previousId };
+}
+
 export async function switchVersion(opts, record, dir, save) {
   const { target, game, rollback } = opts;
   const { previous, next } = record;

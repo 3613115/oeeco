@@ -1,0 +1,5 @@
+{
+  "git": {
+    "deploymentEnabled": { "codex/railway-glowtail": false }
+  }
+}

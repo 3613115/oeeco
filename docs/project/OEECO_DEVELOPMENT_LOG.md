@@ -14,11 +14,11 @@
 | Item | Current state |
 | --- | --- |
 | Product direction | Browser-game platform. The core direction is recorded in the [product and design plan](../product/OEECO_PLATFORM_CORE_PRODUCT_AND_DESIGN_PLAN.md). |
-| Existing production site | Game Platform V1 is live at [oeeco.com](https://oeeco.com). Production commit `332bf8b`, Vercel deployment `dpl_9pSP1xYKj19kpcUUHFFj3s7cCdhc`. |
-| Current milestone | The accepted 36-hole Thimble Greens game and [release plan](../thimble-greens/RELEASE_PREPARATION.md) are committed locally on `main`. Production release is pending. |
+| Existing production site | [oeeco.com](https://oeeco.com) serves `9f46b5f` on `dpl_8LsLU1zi4LeJMdDxuQCYVj26DcoE`. |
+| Current milestone | Ten games including Thimble Greens and GLOWTAIL are listed in Latest. The US West room and account service runs the pickup fix, build `963c8616531c0120d663be61`. |
 | Latest product decision | One Supabase account supports Player and Creator. A separately bound Owner reviews each game. Submissions use external game and media URLs. |
-| Open items | The Owner confirmed the Game Platform V1 Google callback. The new build still needs a real Google consent and return check. Production Owner binding requires a confirmed Auth UUID. Collector and Neon Drift Dodge still lack a confirmed platform start event. |
-| Next intended step | Obtain separate Owner authorization for Thimble Greens registration, deployment and production verification. |
+| Open items | Collector and Neon Drift Dodge still lack a confirmed platform start event. |
+| Next intended step | Verify GitHub installation and the dedicated deployment trigger for glowtail-accounts. |
 
 **Snapshot accuracy rule:** Update this section whenever the project's
 actual state changes. Do not describe work as committed, deployed, or
@@ -242,6 +242,24 @@ Do not create an archive before it is needed.
 - Used the release commit's author time for Latest and the VideoGame publication date. A local production-mode fixture returned eight titles with the row absent or hidden and nine with it visible. TypeScript passed.
 - Rechecked the saved results for all three campaigns and reused the 170 recorded tests. Physical Android coverage remains open.
 - Step 2 needs separate Owner authorization for the push, native visibility row, deployment and live checks. No production access or changes.
+
+------------------------------------------------------------------------
+
+### 2026-12-16 --- GLOWTAIL release date
+
+**Status** `PASS` · **Delivery** `PRODUCTION VERIFIED`
+
+- Registered the author time of release commit `ff0dd9e` in the native catalog. The web release `9f46b5f` changes only this entry.
+- Verified GLOWTAIL first in both Latest views, all nine existing entries in their previous order, the game page, client and server configuration. Previous Vercel deployment `dpl_8TQk67ZGGprWMteviZs6oejr2W8Q`. Receipt `2026-12-16T16-55-00-077Z-1c253584`.
+
+------------------------------------------------------------------------
+
+### 2026-12-16 --- Railway GitHub deployment preparation
+
+**Status** `PASS WITH GAPS` · **Delivery** `LOCAL`
+
+- Based the dedicated branch on the deployed pickup fix `59074c4`. The [release guide](../../GAME_UPDATE_STANDARD.md) covers the GitHub Docker build, service-specific watch paths and validation of a native deployment before recording its rollback target.
+- The Linux image passed 42 checks and joined a local Timed lobby. The bundled server SHA-256 matched the production package. Native deployment still requires verified repository access and a service trigger.
 
 ------------------------------------------------------------------------
 

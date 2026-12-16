@@ -1,0 +1,13 @@
+**
+!Dockerfile
+!package.json
+!package-lock.json
+!tsconfig.json
+!app/api/glowtail/config/route.ts
+!components/glowtail/motion.ts
+!lib/game-preview-catalog.json
+!lib/glowtail/*.ts
+!scripts/game-update/*.mjs
+!scripts/glowtail/railway.mjs
+!server/glowtail/*.ts
+!server/glowtail/railway/Dockerfile.accounts

@@ -5,7 +5,23 @@ import { RULES } from "../../lib/glowtail/core.ts";
 import { candidateWindowMs } from "../../server/glowtail/collision-room.ts";
 import { parse, settings, webScope, games, idFor } from "./checks.mjs";
 import { previousFor, rollbackTo } from "./history.mjs";
-import { verify } from "./providers.mjs";
+import { validateGitHub, verify } from "./providers.mjs";
+
+test("recording a native build cannot deploy, reset settings or adopt a different revision", () => {
+  const previous = crypto.randomUUID(), live = { id: crypto.randomUUID() };
+  const args = ["glowtail","server","--record-github=" + previous];
+  assert.equal(parse(args).github, previous);
+  for (const extra of ["--deploy","--rollback=x","--set=WAIT_SECONDS=25",args[2]])
+    assert.throws(() => parse([...args, extra]));
+  assert.throws(() => parse(["glowtail","web",args[2]]));
+  const meta = { repo:"3613115/oeeco", branch:"codex/railway-glowtail", commitHash:"sha" };
+  const rows = [{ ...live, status:"SLEEPING", meta }, { id:previous, status:"REMOVED" }];
+  validateGitHub(rows, live, "sha", previous);
+  for (const change of [{branch:"main"},{repo:"other/oeeco"},{commitHash:"other"}])
+    assert.throws(() => validateGitHub([{...rows[0],meta:{...meta,...change}},rows[1]], live, "sha", previous));
+  assert.throws(() => validateGitHub(rows, live, "sha", crypto.randomUUID()));
+  assert.throws(() => validateGitHub(rows, {id:previous}, "sha", previous));
+});
 
 test("production defaults, unchanged shared simulation and 100ms contract", () => {
   const copy = { ...RULES };

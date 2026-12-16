@@ -2,18 +2,19 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { parse, git, check, settings, serverFile, sha256, webScope } from "./checks.mjs";
-import { current, health, switchVersion, verify } from "./providers.mjs";
+import { current, githubPrevious, health, switchVersion, verify } from "./providers.mjs";
 import { baseline, previousFor, rollbackTo } from "./history.mjs";
 
 async function main() {
   if (process.argv.length === 2 || process.argv.includes("--help")) {
     console.log("game:update -- <game|platform> web [--deploy=dpl_...]\n" +
       "game:update -- glowtail server [--set=WAIT_SECONDS=25] [--deploy]\n" +
+      "game:update -- glowtail server --record-github=<previous-deployment-id>\n" +
       "game:update -- <game> <web|server> --rollback=<current-deployment-id>");
     return;
   }
   const opts = parse(process.argv.slice(2));
-  const { game, target, deploy, rollback } = opts;
+  const { game, target, deploy, rollback, github } = opts;
   const root = path.resolve(".tools/game-updates");
   const version = new Date().toISOString().replace(/[:.]/g, "-") + "-" + crypto.randomUUID().slice(0,8);
   const folder = path.join(root, version);
@@ -21,7 +22,7 @@ async function main() {
   const receipt = path.join(folder, "update.json");
   const sha = git("rev-parse", "HEAD");
   const record = {
-    version, game, target, action: rollback ? "rollback" : deploy ? "deploy" : "local",
+    version, game, target, action: rollback ? "rollback" : github ? "github" : deploy ? "deploy" : "local",
     started: new Date().toISOString(), status: "preparing", runner: sha, files: [], tests: [],
     previous: null, next: { sha, id: target === "web" && deploy || null },
   };
@@ -32,7 +33,7 @@ async function main() {
   const lock = path.join(root, "deploy.lock");
   let locked = false;
   try {
-    if (deploy || rollback) {
+    if (deploy || rollback || github) {
       fs.writeFileSync(lock, version, { flag: "wx" });
       locked = true;
       assert(!git("status","--porcelain","--untracked-files=all"), "Publish only from a clean checkout");
@@ -48,6 +49,9 @@ async function main() {
         record.files = source.files;
         record.reverts = source.version;
         record.fromUnhealthy = source.status !== "healthy";
+      } else if (github) {
+        record.previous = previousFor(target, githubPrevious(live, sha, github), history);
+        record.next.id = live.id;
       } else {
         record.previous = previousFor(target, live, history);
         await verify(() => health(target, game, record.previous));
@@ -56,7 +60,7 @@ async function main() {
     if (!rollback) {
       const base = record.previous?.sha ??
         (git("status","--porcelain") || sha === baseline ? sha : git("rev-parse","HEAD^"));
-      if (deploy) git("merge-base", "--is-ancestor", base, sha);
+      if (deploy || github) git("merge-base", "--is-ancestor", base, sha);
       const changes = [git("diff","--no-renames","--name-only","-z",base,"--"),
         git("ls-files","--others","--exclude-standard","-z")].flatMap(s => s.split("\0")).filter(Boolean);
       record.files = [...new Set(changes)].sort();
@@ -67,7 +71,7 @@ async function main() {
         webScope(game, record.files);
       }
       const local = Object.fromEntries(Object.entries(process.env).filter(([k]) => k.startsWith("GLOW_TUNE_")));
-      const policy = target === "server" ? settings(record.previous?.env ?? local, opts.set) : undefined;
+      const policy = target === "server" ? settings(github ? {} : record.previous?.env ?? local, opts.set) : undefined;
       if (policy) Object.assign(record.next, policy);
       record.status = "testing";
       save();
@@ -78,13 +82,18 @@ async function main() {
         record.hashes = Object.fromEntries(["Dockerfile","server.cjs"].map(f => [f, sha256(path.join(dir,f))]));
         if (deploy) assert(record.inputs.length || record.previous.hash !== policy.hash, "No server changes");
       }
-      if (!deploy) {
+      if (!deploy && !github) {
         record.status = "local-pass";
         console.log("Local checks passed. No deployment.");
         return;
       }
       assert(git("rev-parse","HEAD") === sha && !git("status","--porcelain"), "Checkout changed during build");
-      await switchVersion(opts, record, dir, save);
+      if (github) {
+        record.status = "checking";
+        save();
+        await verify(() => health(target, game, record.next));
+        assert.equal((await current(target)).id, record.next.id);
+      } else await switchVersion(opts, record, dir, save);
     } else {
       await switchVersion(opts, record, null, save);
     }
