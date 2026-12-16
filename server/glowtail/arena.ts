@@ -26,6 +26,9 @@ import { unlocked, type Frame, type Lobby } from "../../lib/glowtail/progress";
 import type { Identity, Settlement } from "./store";
 import { guestIdentity } from "./guest";
 import { RoomPerformance } from "./performance";
+import { readTuning } from "./tuning";
+
+export const tuning = readTuning(process.env);
 const steer = z
   .object({
     n: z.int().positive(),
@@ -119,7 +122,7 @@ export class Arena extends Room {
       await this.setPrivate(true);
     }
     this.maxClients = R.max;
-    this.maxMessagesPerSecond = 72;
+    this.maxMessagesPerSecond = tuning.MESSAGES_PER_SECOND;
     this.patchRate = null;
     this.onMessage("move", (c, p) => {
       const m = this.members.get(c.sessionId),
@@ -259,7 +262,7 @@ export class Arena extends Room {
       if (who.uid) publicSeats.set(who.uid, c.sessionId);
       if (this.mode === "endless") this.phase = "playing";
       else if (!Number.isFinite(this.deadline))
-        this.deadline = Date.now() + R.wait * 1000;
+        this.deadline = Date.now() + tuning.WAIT_SECONDS * 1000;
     }
     this.lobby();
   }
@@ -272,7 +275,7 @@ export class Arena extends Room {
       s.defend = true;
       s.push = false;
     }
-    this.allowReconnection(c, R.grace).catch(() => {});
+    this.allowReconnection(c, tuning.RECONNECT_SECONDS).catch(() => {});
     this.lobby();
   }
   onReconnect(c: Client) {
@@ -326,7 +329,7 @@ export class Arena extends Room {
     if (!this.friends && this.phase === "waiting" && this.mode === "timed") {
       if (qualified < R.qualify) this.countdown = 0;
       else if (!this.countdown)
-        this.countdown = Math.min(now + R.countdown * 1000, this.deadline);
+        this.countdown = Math.min(now + tuning.COUNTDOWN_SECONDS * 1000, this.deadline);
     }
     const data: Lobby = {
       phase: this.phase,
@@ -373,7 +376,8 @@ export class Arena extends Room {
     if (now < (m.actions.get(p.kind) || 0)) return;
     m.actions.set(
       p.kind,
-      now + (p.kind === "report" ? 5000 : p.kind === "say" ? 1000 : 150),
+      now + (p.kind === "report" ? tuning.REPORT_MS :
+        p.kind === "say" ? tuning.REACTION_MS : tuning.ACTION_MS),
     );
     if (p.kind === "watch") {
       m.watch = typeof p.id === "string" ? p.id.slice(0, 40) : "";

@@ -3,6 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "game:update": "node --import tsx scripts/game-update/run.mjs",
+    "game:rehearse": "node --import tsx scripts/game-update/rehearse.mjs",
+    "test:game-update": "node --import tsx --test scripts/game-update/update.test.mjs",
     "glowtail:db": "node scripts/glowtail/database.mjs",
     "glowtail:build": "node scripts/glowtail/build.mjs",
     "glowtail:local": "npm run glowtail:build && node scripts/glowtail/local.mjs",

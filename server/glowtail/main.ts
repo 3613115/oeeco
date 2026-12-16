@@ -1,9 +1,16 @@
 import { Server } from "@colyseus/core";
 import { WebSocketTransport } from "@colyseus/ws-transport";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
-import { limited } from "./arena";
+import { limited, tuning } from "./arena";
 import { CollisionArena } from "./collision-room";
 import * as store from "./store";
+import { fingerprint } from "./tuning";
+
+const health = JSON.stringify({
+  ready: true,
+  tuning: fingerprint(tuning),
+  build: /^[a-f0-9]{24}$/.test(process.env.GLOW_BUILD_ID ?? "") ? process.env.GLOW_BUILD_ID : undefined,
+});
 class AccountArena extends CollisionArena {
   protected store = store;
 }
@@ -17,7 +24,7 @@ const server = new Server({
   express(app) {
     app.get("/ready", (_req: IncomingMessage, res: ServerResponse) => {
       res.writeHead(200, { "content-type": "application/json" });
-      res.end('{"ready":true}');
+      res.end(health);
     });
     // One public endpoint on Railway. The existing local API stays on 3179.
     if (railway) app.all(["/scores", "/profile"], api);

@@ -5,7 +5,7 @@ import { gzipSync } from "node:zlib";
 
 // The account image has no client or credentials. It uses the site's origin,
 // and exposes HTTP and WSS on Railway's single public port.
-if (process.argv.includes("--accounts")) {
+export async function buildAccounts() {
   const output = await build({
     entryPoints: ["server/glowtail/main.ts"],
     bundle: true,
@@ -25,8 +25,10 @@ if (process.argv.includes("--accounts")) {
   const dir = fs.mkdtempSync(".tools/glowtail/accounts-");
   fs.writeFileSync(dir + "/server.cjs", output.outputFiles[0].contents);
   fs.copyFileSync("server/glowtail/railway/Dockerfile.accounts", dir + "/Dockerfile");
-  console.log("Account deployment directory", fs.realpathSync(dir));
+  return fs.realpathSync(dir);
 }
+if (process.argv.includes("--accounts"))
+  console.log("Account deployment directory", await buildAccounts());
 
 // This directory is the entire upload. Never send the repository, credentials,
 // local database, test evidence or development launcher to a remote builder.
