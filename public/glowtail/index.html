@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"
+    />
+    <title>GLOWTAIL · OEECO</title>
+    <meta name="theme-color" content="#041829" />
+    <meta name="robots" content="noindex" />
+    <link rel="stylesheet" href="style.css" />
+    <script src="game.js" defer></script>
+  </head>
+  <body>
+    <div id="stage"></div>
+    <main id="home">
+      <div class="fireflies"></div>
+      <header>
+        <button data-act="profile" id="user">Player</button>
+        <div class="spacer"></div>
+        <button data-act="mute" class="icon" aria-label="Mute audio"></button
+        ><button
+          data-act="settings"
+          class="icon"
+          aria-label="Settings"
+        ></button>
+      </header>
+      <section class="hero">
+        <div class="brand"><i></i>OEECO STUDIO<i></i></div>
+        <h1>GLOW<span>TAIL</span></h1>
+        <nav>
+          <button class="mode primary" data-act="solo">
+            <b></b>Solo Arena<span>›</span>
+          </button>
+          <button class="mode" data-act="online">
+            <b></b>Online Arena<span>›</span>
+          </button>
+          <button class="mode" data-act="friends">
+            <b></b>Friends Room<span>›</span>
+          </button>
+        </nav>
+      </section>
+      <footer>
+        <button data-act="skins">Skins</button
+        ><button data-act="awards">Achievements</button
+        ><button data-act="scores">Rankings</button>
+        <div class="spacer"></div>
+        <small id="offline"></small>
+      </footer>
+    </main>
+    <div id="hud" hidden>
+      <div class="actions">
+        <button class="icon" aria-label="Pause" data-act="pause"></button
+        ><button
+          class="icon"
+          aria-label="Friends"
+          data-act="social"
+          hidden
+        ></button
+        ><span id="mass"></span>
+      </div>
+      <div id="timer"></div>
+      <div id="standings"></div>
+      <div id="location">
+        <canvas width="126" height="88" id="map"></canvas
+        ><span id="zone"></span>
+      </div>
+      <div id="watch" hidden><button data-act="watch">Next player</button></div>
+      <div id="stick" hidden><i></i></div>
+      <button id="boost" aria-label="Boost">Boost</button>
+      <div id="message"></div>
+    </div>
+    <div id="overlay" hidden>
+      <section id="panel" role="dialog" aria-modal="true"></section>
+    </div>
+    <div role="status" id="toast" hidden></div>
+  </body>
+</html>

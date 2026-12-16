@@ -35,6 +35,7 @@ function loading({
   );
 }
 const engines = {
+  glowtail: dynamic(() => import("@/components/glowtail/Glowtail").then(m => m.Glowtail), { loading }),
   "thimble-greens": dynamic(
     () => import("@/components/thimble-greens/ThimbleGreens").then((m) => m.ThimbleGreens),
     { loading },

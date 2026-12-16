@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import "./arcade.css";
 import { SiteFooter } from "@/components/SiteFooter";
-import { SiteFrame, SiteOnly } from "@/components/SiteFrame";
+import { AdLoader, SiteFrame, SiteOnly } from "@/components/SiteFrame";
 import { SiteHeader } from "@/components/SiteHeader";
 import {
   absoluteUrl,
@@ -64,13 +64,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en">
       <head>
-        <SiteOnly>
+        <AdLoader>
           <script
             async
             src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${googleAdSenseClient}`}
             crossOrigin="anonymous"
           />
-        </SiteOnly>
+        </AdLoader>
       </head>
       <body>
         <SiteOnly>

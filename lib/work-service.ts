@@ -16,6 +16,7 @@ import {
   getSupabasePublicServerClient,
 } from "@/lib/supabase-server";
 
+import { isGlowtailProduction } from "@/lib/glowtail/environment";
 import previewCatalog from "./game-preview-catalog.json";
 
 // Public catalog snapshot for owner review when this checkout has no Supabase client settings.
@@ -87,7 +88,9 @@ export async function getHomeWorks() {
 
 export async function visibleNativeGames() {
   const db = getSupabasePublicServerClient();
-  if (!db) return process.env.NODE_ENV === "development" ? seedWorks : [];
+  const preview = process.env.VERCEL_ENV === "preview";
+  if (!db) return process.env.NODE_ENV === "development" ? seedWorks :
+    preview ? seedWorks.filter((work) => work.id === "glowtail") : [];
   const { data, error } = await db
     .from("native_game_visibility")
     .select("game_id")
@@ -96,6 +99,7 @@ export async function visibleNativeGames() {
   const ids = new Set(data.map((row) => row.game_id));
   // The unreleased native game is playable in local review without a production visibility row.
   if (process.env.NODE_ENV === "development") ids.add("thimble-greens");
+  if (process.env.NODE_ENV === "development" || preview) ids.add("glowtail");
   return seedWorks.filter((work) => ids.has(work.id));
 }
 
@@ -192,6 +196,7 @@ export async function recordWorkEngagement(
   id: string,
   metric: WorkEngagementMetric,
 ) {
+  if (id === "glowtail" && !isGlowtailProduction()) return { ok: false };
   const supabase = getSupabaseAdminClient();
   const column = getWorkEngagementColumn(metric);
   if (!supabase || !column || !id) return { ok: false };
