@@ -23,6 +23,7 @@ export async function GamePage({ work }: { work: Work }) {
   const guide =
     work.nativeGame &&
     {
+      glowtail: undefined,
       "thimble-greens": ThimbleGreensWork,
       "prism-relay": PrismRelayWork,
       hopscape: HopscapeWork,
@@ -90,6 +91,20 @@ export async function GamePage({ work }: { work: Work }) {
         <div>
           <h2>How to play</h2>
           <p>{work.detail || work.summary}</p>
+          {work.nativeGame === "glowtail" && (
+            <p>
+              <a href="/glowtail/index.html" target="_blank" rel="noopener">Open standalone game</a>
+              {" "}and bookmark it for offline Solo. Wait for “Solo ready offline” before disconnecting.
+              {process.env.VERCEL_ENV === "preview" && (
+                <>
+                  {" "}This preview saves locally.{" "}
+                  <a href="https://glowtail-100ms-production.up.railway.app/" target="_blank" rel="noopener noreferrer">
+                    Play Online as a guest
+                  </a>
+                </>
+              )}
+            </p>
+          )}
           {Guide && (
             <details className="arc-guide">
               <summary>Full player guide</summary>
@@ -105,7 +120,7 @@ export async function GamePage({ work }: { work: Work }) {
           )}
         </div>
       </div>
-      <aside data-ad-slot="below-game" aria-label="Advertisement" hidden />
+      {work.nativeGame !== "glowtail" && <aside data-ad-slot="below-game" aria-label="Advertisement" hidden />}
       {related.length > 0 && (
         <GameShelf
           title="Related games"

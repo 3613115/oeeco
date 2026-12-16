@@ -13,6 +13,7 @@ export interface GameCardData {
 }
 
 const artwork: Record<string, string> = {
+  glowtail: "glowtail",
   "thimble-greens": "thimble-greens",
   hopscape: "hopscape",
   "little-harbor": "little-harbor",

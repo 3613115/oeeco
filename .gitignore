@@ -8,3 +8,6 @@ out
 *.log
 .vercel
 tsconfig.tsbuildinfo
+/public/glowtail/game.js
+/public/glowtail/sw.js
+/public/glowtail/notices.txt

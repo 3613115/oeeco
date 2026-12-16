@@ -1,3 +1,4 @@
+import { isGlowtailProduction } from "@/lib/glowtail/environment";
 import { gameCounts } from "@/lib/game-stats";
 import { createClient } from "@supabase/supabase-js";
 import { NextRequest, NextResponse } from "next/server";
@@ -64,6 +65,8 @@ export async function POST(req: NextRequest) {
   const body = await req.json().catch(() => null);
   if (!body || typeof body !== "object")
     return NextResponse.json({ error: "Invalid request." }, { status: 400 });
+  if (body.kind === "native" && body.id === "glowtail" && !isGlowtailProduction())
+    return deny();
   let result;
   if (body.kind === "native" && typeof body.visible === "boolean")
     result = await db.rpc("set_native_visibility", {

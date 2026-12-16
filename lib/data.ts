@@ -32,7 +32,7 @@ export type Work = {
   summary: string;
   detail: string;
   demoUrl?: string | null;
-  nativeGame?: "prism-relay" | "updraft" | "little-harbor" | "hopscape" | "thimble-greens";
+  nativeGame?: "prism-relay" | "updraft" | "little-harbor" | "hopscape" | "thimble-greens" | "glowtail";
   curation?: WorkCuration;
   comments: Array<[string, string, string]>;
   frame: "fishing" | "crm" | "story" | "garden" | "kitchen" | "clock" | "upload";
@@ -106,6 +106,17 @@ const oeecoStudio: Creator = {
 };
 
 export const works: Work[] = [
+  {
+    id: "glowtail", title: "GLOWTAIL", type: "Game", category: "game",
+    creatorId: oeecoStudio.id, creator: oeecoStudio,
+    cover: "/assets/arcade/glowtail.webp",
+    tags: ["snake", "survival", "multiplayer", "arcade"],
+    views: 0, likes: 0, collections: 0, tryClicks: 0, demoOpens: 0, shares: 0,
+    tool: "Phaser 4, TypeScript, Colyseus, Dexie", createdAt: "2026-12-15",
+    summary: "Guide a luminous serpent through five connected habitats. Grow in Solo, race the clock online or invite friends to a private arena.",
+    detail: "Turn freely with the pointer, arrow keys or a drag. You can cross your own trail. Avoid rivals and the outer edge. Hold Space, the mouse button or Boost for 70% extra speed for up to 3 seconds. Energy recharges 10% per second off Boost. Timed gives you one life in five minutes.",
+    nativeGame: "glowtail", comments: [], frame: "garden",
+  },
   {
     id: "thimble-greens",
     title: "Thimble Greens",

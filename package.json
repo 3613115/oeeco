@@ -3,6 +3,26 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "glowtail:db": "node scripts/glowtail/database.mjs",
+    "glowtail:build": "node scripts/glowtail/build.mjs",
+    "glowtail:local": "npm run glowtail:build && node scripts/glowtail/local.mjs",
+    "glowtail:server": "tsx server/glowtail/main.ts",
+    "glowtail:railway": "node scripts/glowtail/build.mjs --railway",
+    "glowtail:railway:accounts": "node scripts/glowtail/railway.mjs --accounts",
+    "test:glowtail": "tsx --test lib/glowtail/core.test.ts lib/glowtail/motion.test.ts server/glowtail/rewind.test.ts server/glowtail/release.test.ts",
+    "test:glowtail:load": "node scripts/glowtail/rewind-load.mjs candidate",
+    "test:glowtail:e2e": "node scripts/glowtail/e2e.mjs",
+    "test:glowtail:rooms": "node scripts/glowtail/rooms.mjs",
+    "test:glowtail:collision": "node scripts/glowtail/collision.mjs",
+    "test:glowtail:feel": "node scripts/glowtail/feel.mjs",
+    "test:glowtail:bloom": "node scripts/glowtail/bloom.mjs",
+    "test:glowtail:timed": "node scripts/glowtail/timed.mjs",
+    "test:glowtail:recovery": "node scripts/glowtail/recovery.mjs",
+    "test:glowtail:visual": "node scripts/glowtail/visual.mjs",
+    "test:glowtail:league": "node scripts/glowtail/league.mjs",
+    "test:glowtail:platform": "node scripts/glowtail/platform.mjs",
+    "prebuild": "npm run glowtail:build",
+    "predev": "npm run glowtail:build",
     "dev": "next dev -H 127.0.0.1 -p 3000",
     "build": "next build",
     "start": "next start -H 127.0.0.1 -p 3000",
@@ -16,13 +36,21 @@
     "test:little-harbor": "node node_modules/typescript/bin/tsc --ignoreConfig --strict --types node --target ES2022 --module Node16 --rootDir lib/little-harbor --outDir node_modules/.cache/little-harbor-tests lib/little-harbor/game.test.ts && node ./node_modules/.cache/little-harbor-tests/game.test.js"
   },
   "dependencies": {
+    "@colyseus/core": "0.18.30",
+    "@colyseus/schema": "5.0.53",
+    "@colyseus/sdk": "0.18.10",
+    "@colyseus/ws-transport": "0.18.5",
     "@dimforge/rapier2d-compat": "0.21.0",
     "@supabase/supabase-js": "latest",
+    "dexie": "4.4.7",
     "lucide-react": "latest",
     "matter-js": "^0.20.0",
     "next": "latest",
+    "phaser": "4.3.0",
     "react": "latest",
-    "react-dom": "latest"
+    "react-dom": "latest",
+    "ws": "8.23.2",
+    "zod": "4.6.7"
   },
   "overrides": {
     "postcss": "^8.5.10"
@@ -32,6 +60,10 @@
     "@types/node": "latest",
     "@types/react": "latest",
     "@types/react-dom": "latest",
+    "@types/ws": "8.18.2",
+    "esbuild": "0.28.2",
+    "playwright-core": "1.66.0",
+    "tsx": "4.23.16",
     "typescript": "latest"
   }
 }

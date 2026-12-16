@@ -534,6 +534,14 @@ body:has(.arc-page, .account-shell) .app-shell {
 .arc-player-content {
   min-width: 0;
 }
+.arc-player-content:has(iframe[title="GLOWTAIL"]) {
+  height: clamp(500px, 53vw, 760px);
+  max-height: 85dvh;
+}
+.arc-player:is(:fullscreen, .arc-expanded) .arc-player-content:has(iframe[title="GLOWTAIL"]) {
+  height: 100%;
+  max-height: none;
+}
 .arc-player-content:has(canvas),
 .arc-player-content:has(.arc-external) {
   color: var(--ink);

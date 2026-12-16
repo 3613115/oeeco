@@ -1,4 +1,5 @@
 import "server-only";
+import { isGlowtailProduction } from "@/lib/glowtail/environment";
 import { createHash } from "node:crypto";
 import { mkdir, readdir, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -29,6 +30,8 @@ export async function saveStart(gameId: string, visitor: string) {
     }
     return true;
   }
+  // A Preview may inherit a service key. Acknowledge starts without writing.
+  if (gameId === "glowtail" && !isGlowtailProduction()) return true;
   const db = getSupabaseAdminClient();
   if (!db) return false;
   const { error } = await db
