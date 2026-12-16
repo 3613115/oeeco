@@ -27,6 +27,7 @@ const artwork: Record<string, string> = {
 
 // The native releases were published directly from these release commits.
 const nativeReleases: Record<string, string> = {
+  glowtail: "2026-12-16T06:21:01-08:00",
   "thimble-greens": "2026-12-14T09:46:26-08:00",
   hopscape: "2026-12-09T05:32:23-08:00",
   "little-harbor": "2026-12-08T20:04:46-08:00",
