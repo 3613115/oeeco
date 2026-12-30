@@ -13,11 +13,24 @@ export function ReactorTD({ embedded = false }: { embedded?: boolean }) {
         event.data?.type === "reactor-td:start"
       ) gameStarted("reactor-td");
     }
-    window.addEventListener("message", receive);
-    if (embedded && !document.fullscreenElement) {
-      frame.current?.scrollIntoView({ block: "center", behavior: "instant" });
+    function centerGame() {
+      const player = frame.current;
+      if (!embedded || !player || document.fullscreenElement) return;
+      const rect = player.getBoundingClientRect();
+      if (rect.bottom > 0 && rect.top < window.innerHeight) {
+        player.scrollIntoView({ block: "center", behavior: "instant" });
+      }
     }
-    return () => window.removeEventListener("message", receive);
+    const orientation = window.matchMedia("(orientation: portrait)");
+    window.addEventListener("message", receive);
+    orientation.addEventListener("change", centerGame);
+    document.addEventListener("fullscreenchange", centerGame);
+    centerGame();
+    return () => {
+      window.removeEventListener("message", receive);
+      orientation.removeEventListener("change", centerGame);
+      document.removeEventListener("fullscreenchange", centerGame);
+    };
   }, [embedded]);
 
   return (

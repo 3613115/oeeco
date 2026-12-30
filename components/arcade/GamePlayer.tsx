@@ -163,6 +163,7 @@ export function GamePlayer({
   native?: Work["nativeGame"];
   url: string | null;
 }) {
+  const [launchReady, setLaunchReady] = useState(native !== "reactor-td");
   const [open, setOpen] = useState(false);
   const [version, setVersion] = useState(0);
   const [full, setFull] = useState(false);
@@ -172,6 +173,7 @@ export function GamePlayer({
   const orbital = url === "https://oeeco.com/demos/orbital-salvage";
   const dodge = url === "https://oeeco.com/demos/one-button-dodge";
   useEffect(() => {
+    setLaunchReady(true);
     const change = () => setFull(document.fullscreenElement === shell.current);
     document.addEventListener("fullscreenchange", change);
     return () => document.removeEventListener("fullscreenchange", change);
@@ -211,7 +213,7 @@ export function GamePlayer({
           <div className="arc-poster">
             <img src={cover} alt="" />
             {Native || url ? (
-              <button className="arc-launch" onClick={() => setOpen(true)}>
+              <button className="arc-launch" disabled={!launchReady} onClick={() => setOpen(true)}>
                 <Play size={20} fill="currentColor" />
                 Play {title}
               </button>

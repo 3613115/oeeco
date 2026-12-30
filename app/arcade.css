@@ -534,6 +534,14 @@ body:has(.arc-page, .account-shell) .app-shell {
 .arc-player-content {
   min-width: 0;
 }
+/* Let the header scroll away while the game uses the full viewport height. */
+body:has(.reactor-td-player) .arc-header {
+  position: static;
+}
+#play-reactor-td .arc-launch:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
 .reactor-td-player {
   display: block;
   border: 0;
