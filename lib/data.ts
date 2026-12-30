@@ -32,7 +32,7 @@ export type Work = {
   summary: string;
   detail: string;
   demoUrl?: string | null;
-  nativeGame?: "prism-relay" | "updraft" | "little-harbor" | "hopscape" | "thimble-greens" | "glowtail";
+  nativeGame?: "reactor-td" | "prism-relay" | "updraft" | "little-harbor" | "hopscape" | "thimble-greens" | "glowtail";
   curation?: WorkCuration;
   comments: Array<[string, string, string]>;
   frame: "fishing" | "crm" | "story" | "garden" | "kitchen" | "clock" | "upload";
@@ -106,6 +106,24 @@ const oeecoStudio: Creator = {
 };
 
 export const works: Work[] = [
+  {
+    id: "reactor-td",
+    title: "REACTOR TD",
+    type: "Game",
+    category: "game",
+    creatorId: oeecoStudio.id,
+    creator: oeecoStudio,
+    cover: "/assets/arcade/reactor-td.webp",
+    tags: ["tower defense", "strategy", "single-player", "insects"],
+    views: 0, likes: 0, collections: 0, tryClicks: 0, demoOpens: 0, shares: 0,
+    tool: "Canvas 2D, JavaScript, Web Audio",
+    createdAt: "2026-12-30",
+    summary: "Micro Invasion pits your tiny towers against an army of ants and armored beetles. Bend their paths, split rolling shells and chain lightning across three gardens.",
+    detail: "Pick a battlefield, then click or tap a tower and a patch of grass to build. Drag fences to lengthen the trail. Select a tower to upgrade it, then start the wave. Protect the golden seed on both routes in Swarm Assault. Press Space or tap Pause to plan. Choose Continue to resume a saved wave on this device.",
+    nativeGame: "reactor-td",
+    comments: [],
+    frame: "garden",
+  },
   {
     id: "glowtail", title: "GLOWTAIL", type: "Game", category: "game",
     creatorId: oeecoStudio.id, creator: oeecoStudio,

@@ -534,6 +534,30 @@ body:has(.arc-page, .account-shell) .app-shell {
 .arc-player-content {
   min-width: 0;
 }
+.reactor-td-player {
+  display: block;
+  border: 0;
+  width: 100%;
+  height: min(84dvh, clamp(515px, 54vw, 830px));
+  background: #10221b;
+}
+@media (orientation: portrait) {
+  .reactor-td-player {
+    height: 85dvh;
+  }
+}
+@media (max-height: 510px) and (orientation: landscape) {
+  .reactor-td-player {
+    height: 100dvh;
+  }
+}
+.arc-player:is(:fullscreen, .arc-expanded):has(.reactor-td-player) {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+.arc-player:is(:fullscreen, .arc-expanded) iframe.reactor-td-player {
+  height: 100%;
+}
 .arc-player-content:has(iframe[title="GLOWTAIL"]) {
   height: clamp(500px, 53vw, 760px);
   max-height: 85dvh;

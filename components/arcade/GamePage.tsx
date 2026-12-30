@@ -23,6 +23,7 @@ export async function GamePage({ work }: { work: Work }) {
   const guide =
     work.nativeGame &&
     {
+      "reactor-td": undefined,
       glowtail: undefined,
       "thimble-greens": ThimbleGreensWork,
       "prism-relay": PrismRelayWork,
@@ -120,7 +121,7 @@ export async function GamePage({ work }: { work: Work }) {
           )}
         </div>
       </div>
-      {work.nativeGame !== "glowtail" && <aside data-ad-slot="below-game" aria-label="Advertisement" hidden />}
+      {work.nativeGame !== "glowtail" && work.nativeGame !== "reactor-td" && <aside data-ad-slot="below-game" aria-label="Advertisement" hidden />}
       {related.length > 0 && (
         <GameShelf
           title="Related games"

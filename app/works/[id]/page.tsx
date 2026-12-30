@@ -36,6 +36,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 
   const creator = getWorkCreator(work);
   const nativeTitles = {
+    "reactor-td": "REACTOR TD – Micro Invasion | Tower Defense Game",
     glowtail: "GLOWTAIL – Bioluminescent Snake Arena",
     "thimble-greens": "Thimble Greens – Mini Golf Adventure",
     "prism-relay": "Prism Relay – Optical Puzzle Game",
@@ -68,8 +69,8 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
       images: [
         {
           url: imageUrl,
-          width: 1200,
-          height: 675,
+          width: work.nativeGame === "reactor-td" ? 960 : 1200,
+          height: work.nativeGame === "reactor-td" ? 960 : 675,
           alt: `${work.title} cover`,
         },
       ],

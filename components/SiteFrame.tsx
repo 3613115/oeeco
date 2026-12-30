@@ -17,7 +17,7 @@ export function SiteOnly({ children }: { children: ReactNode }) {
 export function AdLoader({ children }: { children: ReactNode }) {
   const standalone = useStandalonePreview();
   const path = usePathname();
-  return standalone || /^\/(works|play|preview)\/glowtail\/?$/.test(path) ? null : children;
+  return standalone || /^\/(works|play|preview)\/(?:glowtail|reactor-td)\/?$/.test(path) ? null : children;
 }
 
 export function SiteFrame({ children, header, footer }: {

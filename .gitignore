@@ -11,3 +11,6 @@ tsconfig.tsbuildinfo
 /public/glowtail/game.js
 /public/glowtail/sw.js
 /public/glowtail/notices.txt
+
+/public/reactor-td/*/index.html
+/public/reactor-td/*/game-*.js

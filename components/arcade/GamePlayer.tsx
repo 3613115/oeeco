@@ -35,6 +35,10 @@ function loading({
   );
 }
 const engines = {
+  "reactor-td": dynamic(
+    () => import("@/components/reactor-td/ReactorTD").then((m) => m.ReactorTD),
+    { loading },
+  ),
   glowtail: dynamic(() => import("@/components/glowtail/Glowtail").then(m => m.Glowtail), { loading }),
   "thimble-greens": dynamic(
     () => import("@/components/thimble-greens/ThimbleGreens").then((m) => m.ThimbleGreens),

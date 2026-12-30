@@ -13,6 +13,7 @@ export interface GameCardData {
 }
 
 const artwork: Record<string, string> = {
+  "reactor-td": "reactor-td",
   glowtail: "glowtail",
   "thimble-greens": "thimble-greens",
   hopscape: "hopscape",
@@ -27,6 +28,7 @@ const artwork: Record<string, string> = {
 
 // The native releases were published directly from these release commits.
 const nativeReleases: Record<string, string> = {
+  "reactor-td": "2026-12-30T04:58:02-08:00",
   glowtail: "2026-12-16T06:21:01-08:00",
   "thimble-greens": "2026-12-14T09:46:26-08:00",
   hopscape: "2026-12-09T05:32:23-08:00",
