@@ -1,3 +1,5 @@
+import { gameGuides } from "@/lib/game-guides";
+import { asGame } from "@/lib/game-catalog";
 import { ExternalLink, Play, Shield } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
@@ -35,21 +37,14 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   }
 
   const creator = getWorkCreator(work);
-  const nativeTitles = {
-    "reactor-td": "REACTOR TD – Micro Invasion | Tower Defense Game",
-    glowtail: "GLOWTAIL – Bioluminescent Snake Arena",
-    "thimble-greens": "Thimble Greens – Mini Golf Adventure",
-    "prism-relay": "Prism Relay – Optical Puzzle Game",
-    updraft: "UPDRAFT – Gliding Platform Adventure",
-    "little-harbor": "Little Harbor – Port Management Game",
-    hopscape: "HOPSCAPE – Precision Jumping Game",
-  };
-  const title = work.nativeGame ? nativeTitles[work.nativeGame] : `${work.title} by ${creator.name}`;
-  const description = getMetaDescription(
+  const guide = work.nativeGame && gameGuides[work.nativeGame];
+  const game = work.category === "game" ? asGame(work) : null;
+  const title = guide ? guide.title : game ? game.title : `${work.title} by ${creator.name}`;
+  const description = guide ? guide.description : getMetaDescription(
     work.summary || work.detail,
-    `Explore ${work.title}, an AI-made ${work.type.toLowerCase()} by ${creator.name} on oeeco, with browser-first details, tags, and a safe TRY route.`,
+    game ? `Play ${game.title} in your browser on OEECO.` : `Explore ${work.title} by ${creator.name} on OEECO.`,
   );
-  const image = work.cover || defaultOgImage;
+  const image = game?.cover || work.cover || defaultOgImage;
   const path = `/works/${work.id}`;
   const url = absoluteUrl(path);
   const imageUrl = toAbsoluteUrl(image);
@@ -69,13 +64,11 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
       images: [
         {
           url: imageUrl,
-          width: work.nativeGame === "reactor-td" ? 960 : 1200,
-          height: work.nativeGame === "reactor-td" ? 960 : 675,
           alt: `${work.title} cover`,
         },
       ],
       type: "article",
-      publishedTime: work.createdAt,
+      publishedTime: game?.publishedAt ?? work.createdAt,
       authors: [creator.name],
       tags: work.tags,
     },
@@ -83,7 +76,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
       card: "summary_large_image",
       title,
       description,
-      images: [imageUrl],
+      images: [{ url: imageUrl, alt: `${work.title} cover` }],
     },
   };
 }

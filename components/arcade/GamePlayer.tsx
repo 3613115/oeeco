@@ -1,4 +1,5 @@
 "use client";
+import { arcadeEvent } from "@/lib/arcade-events";
 import dynamic from "next/dynamic";
 import { Component, type ReactNode, useEffect, useRef, useState } from "react";
 import {
@@ -173,11 +174,12 @@ export function GamePlayer({
   const orbital = url === "https://oeeco.com/demos/orbital-salvage";
   const dodge = url === "https://oeeco.com/demos/one-button-dodge";
   useEffect(() => {
+    arcadeEvent({ kind: "detail", id });
     setLaunchReady(true);
     const change = () => setFull(document.fullscreenElement === shell.current);
     document.addEventListener("fullscreenchange", change);
     return () => document.removeEventListener("fullscreenchange", change);
-  }, []);
+  }, [id]);
   useEffect(() => {
     if (!expanded) return;
     const previous = document.body.style.overflow;
@@ -191,6 +193,25 @@ export function GamePlayer({
       window.removeEventListener("keydown", escape);
     };
   }, [expanded]);
+  useEffect(() => {
+    if (!open || native !== "glowtail" || expanded || full) return;
+    const orientation = matchMedia("(orientation: landscape)");
+    const fit = () => {
+      const player = shell.current;
+      if (!player || window.innerHeight > 510) return;
+      const bounds = player.getBoundingClientRect();
+      if (bounds.top < innerHeight && bounds.bottom > 0) {
+        player.scrollIntoView({ block: "center", behavior: "instant" });
+      }
+    };
+    const observer = new ResizeObserver(fit);
+    observer.observe(shell.current!);
+    orientation.addEventListener("change", fit);
+    return () => {
+      observer.disconnect();
+      orientation.removeEventListener("change", fit);
+    };
+  }, [open, native, expanded, full]);
   async function fullscreen() {
     if (expanded) return setExpanded(false);
     if (document.fullscreenElement) return document.exitFullscreen();
@@ -211,7 +232,8 @@ export function GamePlayer({
       <div className="arc-player-content">
         {!open && (
           <div className="arc-poster">
-            <img src={cover} alt="" />
+            <img className="poster-blur" src={cover} alt="" />
+            <img className="poster-art" src={cover} alt={`${title} cover`} fetchPriority="high" />
             {Native || url ? (
               <button className="arc-launch" disabled={!launchReady} onClick={() => setOpen(true)}>
                 <Play size={20} fill="currentColor" />
@@ -268,7 +290,7 @@ export function GamePlayer({
             {full || expanded ? (
               <Minimize2 size={18} />
             ) : (
-              <Maximize2 size={18} />
+              <><Maximize2 size={18} /> Fullscreen</>
             )}
           </button>
         </div>

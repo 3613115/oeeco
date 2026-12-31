@@ -1,3 +1,5 @@
+import { arcadeEvent } from "./arcade-events";
+
 export const lastGameKey = "oeeco.last-game.v1";
 export const recentGameKey = "oeeco.recent-games.v1";
 const sent = new Map<string, string>();
@@ -13,6 +15,7 @@ export function gameStarted(id: string) {
   } catch {
     /* Storage is optional. */
   }
+  arcadeEvent({ kind: "start", id });
   window.dispatchEvent(new Event("oeeco-game-start"));
   const day = new Date().toISOString().slice(0, 10);
   if (sent.get(id) === day) return;

@@ -133,6 +133,7 @@ export function Workspace({
               ? "Submit to oeeco"
               : "Creator Studio"}
       </h1>
+      {area === "creator" && <p>Publish an independent browser game, manage versions and follow review feedback. <Link href="/guidelines">Submission guidelines</Link></p>}
       {area === "upload" && (
         <p>
           Share a playable browser game URL, a cover and instructions. You can
@@ -169,7 +170,7 @@ export function Workspace({
           </form>
         </div>
       ) : (
-        <p>Sign-in is unavailable in this environment.</p>
+        <p>Sign-in is unavailable in this environment. <Link href="/categories/game">Play as a guest</Link></p>
       )}
       <p role="status">{message}</p>
     </section>

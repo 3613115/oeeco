@@ -1,3 +1,5 @@
+import { gameGuides } from "@/lib/game-guides";
+import { stylesFor, dodgeId } from "@/lib/game-discovery";
 import Link from "next/link";
 import { SearchTrigger } from "./GameSearch";
 import { ChevronRight } from "lucide-react";
@@ -20,6 +22,8 @@ export async function GamePage({ work }: { work: Work }) {
   const game = asGame(work);
   const creator = getWorkCreator(work);
   const authorUrl = creatorPath(creator);
+  const info = work.nativeGame && gameGuides[work.nativeGame];
+  const description = info ? info.description : work.summary;
   const guide =
     work.nativeGame &&
     {
@@ -36,12 +40,14 @@ export async function GamePage({ work }: { work: Work }) {
   const related = (await gameCatalog()).filter((other) => other.id !== game.id);
   const overlap = (tags: string[]) =>
     tags.filter((tag) => game.tags.includes(tag)).length;
-  related.sort((a, b) => overlap(b.tags) - overlap(a.tags));
+  const styles = stylesFor(game);
+  const score = (other: typeof game) => overlap(other.tags) + stylesFor(other).filter(style => styles.includes(style)).length * 2;
+  related.sort((a, b) => score(b) - score(a));
   const schema = {
     "@context": "https://schema.org",
     "@type": "VideoGame",
     name: game.title,
-    description: work.summary,
+    description,
     url: absoluteUrl(`/works/${game.id}`),
     image: toAbsoluteUrl(game.cover),
     datePublished: game.publishedAt,
@@ -52,6 +58,7 @@ export async function GamePage({ work }: { work: Work }) {
     gamePlatform: "Web browser",
     genre: game.tags,
     isAccessibleForFree: true,
+    potentialAction: { "@type": "PlayAction", target: absoluteUrl(`/works/${game.id}#play-${game.id}`) },
   };
   return (
     <article className="arc-page arc-detail">
@@ -63,6 +70,8 @@ export async function GamePage({ work }: { work: Work }) {
       />
       <nav className="arc-crumb" aria-label="Breadcrumb">
         <Link href="/">Arcade</Link>
+        <ChevronRight size={14} />
+        <Link href="/categories/game">All games</Link>
         <ChevronRight size={14} />
         {game.title}
       </nav>
@@ -77,7 +86,11 @@ export async function GamePage({ work }: { work: Work }) {
       <div className="arc-info">
         <div>
           <h1>{game.title}</h1>
-          <p>{work.summary}</p>
+          <p>{description}</p>
+          {info && <>
+            <h2>{info.heading}</h2>
+            <p>{info.tip}</p>
+          </>}
           <div className="arc-tags">
             {game.tags.map((tag) => (
               <SearchTrigger key={tag} query={tag}>
@@ -88,10 +101,25 @@ export async function GamePage({ work }: { work: Work }) {
           <small>
             By {authorUrl ? <Link href={authorUrl}>{creator.name}</Link> : creator.name}
           </small>
+          <div className="action-row">
+            <WorkShareButton
+              summary={description}
+              title={work.title}
+              url={schema.url}
+              workId={work.nativeGame ? undefined : work.id}
+            />
+            <WorkReportButton context="work" label="Report a problem" work={work} />
+          </div>
         </div>
         <div>
           <h2>How to play</h2>
-          <p>{work.detail || work.summary}</p>
+          {info ? (
+            <div className="device-tips">
+              <p><strong>Desktop</strong>{info.desktop}</p>
+              <p><strong>Mobile</strong>{info.touch}</p>
+            </div>
+          ) : <p>{work.detail || work.summary}</p>}
+          {game.id === dodgeId && <Link className="guide-link" href="/blog/one-button-dodge-first-minute-review">Read the first-minute review</Link>}
           {work.nativeGame === "glowtail" && (
             <p>
               <a href="/glowtail/index.html" target="_blank" rel="noopener">Open standalone game</a>
@@ -125,19 +153,10 @@ export async function GamePage({ work }: { work: Work }) {
       {related.length > 0 && (
         <GameShelf
           title="Related games"
-          games={related.slice(0, 8)}
-          href="/latest"
+          games={related.slice(0, 5)}
+          href="/categories/game"
         />
       )}
-      <div className="action-row">
-        <WorkShareButton
-          summary={work.summary}
-          title={work.title}
-          url={schema.url}
-          workId={work.nativeGame ? undefined : work.id}
-        />
-        <WorkReportButton context="work" label="Report a problem" work={work} />
-      </div>
     </article>
   );
 }

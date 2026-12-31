@@ -1,3 +1,6 @@
+import { connection } from "next/server";
+import { dodgeId } from "@/lib/game-discovery";
+import { gameCatalog } from "@/lib/game-catalog";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -54,6 +57,10 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
     notFound();
   }
 
+  const study = slug === "best-ai-made-browser-games-to-study";
+  const review = slug === "one-button-dodge-first-minute-review";
+  if (study || review) await connection();
+  const live = new Set(study || review ? (await gameCatalog()).map(game => game.id) : []);
   const relatedPosts = getAllBlogPosts()
     .filter((item) => item.slug !== post.slug)
     .map((item) => ({
@@ -72,7 +79,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
     headline: post.title,
     description: post.description,
     datePublished: post.date,
-    dateModified: post.date,
+    dateModified: study || review ? undefined : post.date,
     author: {
       "@type": "Organization",
       name: blogAuthor,
@@ -192,6 +199,15 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
           </aside>
         )}
 
+        {study && live.has("hopscape") && <p>
+          Try two jumps in <Link prefetch={false} href="/works/hopscape">HOPSCAPE</Link>. Release early on the first gap, then hold a little longer. The frog turns toward the next platform for you, so the landing tells you exactly what to change about your timing.
+        </p>}
+        {study && live.has("thimble-greens") && <p>
+          In <Link prefetch={false} href="/works/thimble-greens">Thimble Greens</Link>, pull back from the ball in Adventure and watch the predicted path bend off a wall. Move your finger a fraction before releasing. That small preview teaches the rebound angle you’ll need when Expert takes the guide away.
+        </p>}
+        {review && live.has(dodgeId) && <p>
+          <Link prefetch={false} href={`/works/${dodgeId}`}>Play One Button Dodge</Link> and watch the first approaching block. How soon do you know which lane to switch to?
+        </p>}
         {post.sections.map((section) => (
           <section key={section.heading}>
             <h2>{section.heading}</h2>
@@ -268,12 +284,12 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
         <div className="blog-cta-panel">
           <div>
             <span className="section-kicker">Build with us</span>
-            <h2>Have an AI-made web work ready to share?</h2>
-            <p>Submit browser games, tools, visual experiments, and interactive pages that visitors can open safely.</p>
+            <h2>Have a browser game ready to share?</h2>
+            <p>Send a playable link, cover and controls for review by OEECO.</p>
           </div>
           <div className="blog-cta-actions">
             <Link className="solid-button" href="/upload">
-              Submit Work
+              Submit a game
             </Link>
             <Link className="ghost-button" href="/guidelines">
               Read Guidelines

@@ -1,4 +1,5 @@
 import "server-only";
+import { localReview } from "./local-review";
 import { isGlowtailProduction } from "@/lib/glowtail/environment";
 import { createHash } from "node:crypto";
 import { mkdir, readdir, writeFile } from "node:fs/promises";
@@ -19,7 +20,7 @@ export async function saveStart(gameId: string, visitor: string) {
   const digest = createHash("sha256")
     .update([day, gameId, visitor].join("/"))
     .digest("hex");
-  if (process.env.NODE_ENV === "development") {
+  if (localReview || process.env.NODE_ENV === "development") {
     await mkdir(localDirectory, { recursive: true });
     try {
       await writeFile(path.join(localDirectory, gameId + "." + digest), "", {
@@ -45,7 +46,7 @@ export async function saveStart(gameId: string, visitor: string) {
 
 export async function gameCounts() {
   const counts = new Map<string, number>();
-  if (process.env.NODE_ENV === "development") {
+  if (localReview || process.env.NODE_ENV === "development") {
     let files: string[] = [];
     try {
       files = await readdir(localDirectory);

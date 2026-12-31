@@ -1,3 +1,5 @@
+import { GameDirectory } from "@/components/arcade/GameDirectory";
+import { asGame } from "@/lib/game-catalog";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -11,7 +13,7 @@ export const dynamic = "force-dynamic";
 const getCategoryWorks = cache(getPublicWorksByCategory);
 
 const categoryDescriptions: Record<Exclude<CategoryId, "all">, string> = {
-  game: "Playable AI-made games, casual browser experiments, and interactive game loops.",
+  game: "Play free browser games from OEECO and independent creators. Filter by play style to find action, strategy, sports and puzzle games.",
   tool: "Useful web tools, productivity surfaces, creator utilities, and compact SaaS experiments.",
   story: "Interactive stories, narrative rooms, audio experiments, and playful web experiences.",
   visual: "Visual pages, data gardens, generative art, and interface experiments built for exploration.",
@@ -19,36 +21,13 @@ const categoryDescriptions: Record<Exclude<CategoryId, "all">, string> = {
 };
 
 const categoryGuidance: Record<
-  Exclude<CategoryId, "all">,
+  Exclude<CategoryId, "all" | "game">,
   {
     overview: string;
     notes: { title: string; body: string }[];
     links: [string, string][];
   }
 > = {
-  game: {
-    overview:
-      "Game works are reviewed for readable loops, clear controls, fair failure, mobile awareness, and replay value. A small game can be worth featuring when the first minute teaches the goal and invites another run.",
-    notes: [
-      {
-        title: "Playable first",
-        body: "The best game submissions open directly in the browser and let visitors understand the main action without installing anything.",
-      },
-      {
-        title: "Readable feedback",
-        body: "Score changes, failure states, restart buttons, and visible controls matter more than adding a large number of unfinished mechanics.",
-      },
-      {
-        title: "Useful study shelf",
-        body: "Creators can use this category to study onboarding, control feel, polish, and how AI-assisted prototypes become finished web works.",
-      },
-    ],
-    links: [
-      ["Game quality checklist", "/blog/what-makes-a-good-ai-made-browser-game"],
-      ["First-minute design", "/blog/design-the-first-minute-of-an-ai-browser-game"],
-      ["Submit a game", "/upload"],
-    ],
-  },
   tool: {
     overview:
       "Tool works are reviewed for a clear job, realistic inputs, useful outputs, and honest limits. A strong tool helps visitors complete one focused workflow instead of only showing a static demo.",
@@ -172,14 +151,14 @@ export async function generateMetadata({
   const works = await getCategoryWorks(category);
 
   return {
-    title: `${label} Works`,
+    title: category === "game" ? "All Free Browser Games" : `${label} Works`,
     description: categoryDescriptions[category],
     robots: works.length ? undefined : { index: false, follow: true },
     alternates: {
       canonical: `/categories/${category}`,
     },
     openGraph: {
-      title: `${label} Works on oeeco`,
+      title: category === "game" ? "All Free Browser Games" : `${label} Works on oeeco`,
       description: categoryDescriptions[category],
       url: `/categories/${category}`,
       type: "website",
@@ -195,6 +174,7 @@ export default async function CategoryPage({ params }: { params: Promise<{ categ
   }
 
   const works = await getCategoryWorks(category);
+  if (category === "game") return <GameDirectory games={works.map(asGame)} />;
   const label = categoryLabels[category];
   const guidance = categoryGuidance[category];
 

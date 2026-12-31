@@ -12,6 +12,8 @@ import {
 import { usePathname } from "next/navigation";
 import type { GameCardData } from "@/lib/game-catalog";
 import { Wordmark } from "@/components/Wordmark";
+import { searchGames } from "@/lib/game-discovery";
+import { arcadeEvent } from "@/lib/arcade-events";
 import { GamePreviewCard } from "./GamePreviewCard";
 
 const SearchContext = createContext<(query: string) => void>(() => {});
@@ -27,7 +29,7 @@ export function GameSearchProvider({ children }: { children: ReactNode }) {
           initialQuery={initialQuery}
           catalog={catalog}
           onLoaded={setCatalog}
-          onClose={() => openSearch(null)}
+          onClose={() => { openSearch(null); setCatalog(null); }}
         />
       )}
     </SearchContext.Provider>
@@ -48,6 +50,7 @@ export function SearchTrigger({
     <button
       type="button"
       className={className}
+      aria-label={className === "arc-nav-search" ? "Search games" : undefined}
       aria-haspopup="dialog"
       onClick={() => openSearch(query)}
     >
@@ -129,13 +132,13 @@ function SearchDialog({
     return () => abort.abort();
   }, [catalog, attempt, onLoaded]);
 
-  const words = query.trim().toLowerCase().split(/\s+/);
-  const results = catalog?.filter((game) => {
-    const text = [game.title, ...game.tags, game.summary]
-      .join(" ")
-      .toLowerCase();
-    return words.every((word) => text.includes(word));
-  });
+  const { results, suggestions } = catalog ? searchGames(catalog, query) : { results: undefined, suggestions: [] };
+  const count = results?.length;
+  useEffect(() => {
+    if (count === undefined || !query.trim()) return;
+    const timer = setTimeout(() => arcadeEvent({ kind: "search", count }), 300);
+    return () => clearTimeout(timer);
+  }, [count, query]);
   return (
     <dialog
       ref={dialog}
@@ -179,6 +182,7 @@ function SearchDialog({
           onSubmit={(event) => {
             event.preventDefault();
             setQuery(query.trim());
+            if (results?.length) dialog.current?.querySelector<HTMLElement>(".arc-search-grid a")?.focus();
           }}
         >
           <Search size={19} aria-hidden="true" />
@@ -215,9 +219,10 @@ function SearchDialog({
                   ? `${results.length} ${results.length === 1 ? "game" : "games"}`
                   : "No games match this search."}
               </p>
-              {results.length > 0 && (
+              {!results.length && suggestions.length > 0 && <strong>Try these games</strong>}
+              {(results.length > 0 || suggestions.length > 0) && (
                 <ul className="arc-search-grid">
-                  {results.map((game) => (
+                  {(results.length ? results : suggestions).map((game) => (
                     <li key={game.id}>
                       <GamePreviewCard game={game} onNavigate={onClose} />
                     </li>

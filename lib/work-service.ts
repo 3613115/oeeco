@@ -17,11 +17,18 @@ import {
 } from "@/lib/supabase-server";
 
 import { isGlowtailProduction } from "@/lib/glowtail/environment";
+import { localReview } from "./local-review";
 import previewCatalog from "./game-preview-catalog.json";
 
 // Public catalog snapshot for owner review when this checkout has no Supabase client settings.
-function localPreviewGames(): Work[] {
-  if (process.env.NODE_ENV !== "development") return [];
+const snapshot: { data: Work[]; ids: string[] } | undefined =
+  localReview && process.env.OEECO_REVIEW_CATALOG
+    ? JSON.parse(Buffer.from(process.env.OEECO_REVIEW_CATALOG, "base64").toString("utf8"))
+    : undefined;
+
+function localPreviewWorks(): Work[] {
+  if (snapshot) return snapshot.data;
+  if (!localReview && process.env.NODE_ENV !== "development") return [];
   return previewCatalog.map((row) => ({
     ...row,
     type: "Game",
@@ -88,8 +95,9 @@ export async function getHomeWorks() {
 
 export async function visibleNativeGames() {
   const db = getSupabasePublicServerClient();
+  if (snapshot) return seedWorks.filter(work => snapshot.ids.includes(work.id));
   const preview = process.env.VERCEL_ENV === "preview";
-  if (!db) return process.env.NODE_ENV === "development" ? seedWorks :
+  if (!db) return localReview || process.env.NODE_ENV === "development" ? seedWorks :
     preview ? seedWorks.filter((work) => work.id === "glowtail") : [];
   const { data, error } = await db
     .from("native_game_visibility")
@@ -97,9 +105,6 @@ export async function visibleNativeGames() {
     .eq("visible", true);
   if (error) throw new Error("Game visibility is unavailable.");
   const ids = new Set(data.map((row) => row.game_id));
-  // The unreleased native game is playable in local review without a production visibility row.
-  if (process.env.NODE_ENV === "development") ids.add("thimble-greens");
-  if (process.env.NODE_ENV === "development" || preview) ids.add("glowtail");
   return seedWorks.filter((work) => ids.has(work.id));
 }
 
@@ -130,7 +135,7 @@ export async function getPublicCreator(key: string) {
   if (key === "oeeco-studio")
     return (await visibleNativeGames())[0]?.creator ?? null;
   const db = getSupabasePublicServerClient();
-  if (!db) return null;
+  if (!db) return localPreviewWorks().find(w => w.creatorId === key || w.creator?.handle === "@" + key)?.creator ?? null;
   const byId = /^[a-f0-9]{8}-[a-f0-9-]{27}$/i.test(key);
   if (!byId) {
     const { data } = await db
@@ -152,7 +157,7 @@ export async function getPublicCreator(key: string) {
 export async function getPublishedWorks(creatorId?: string) {
   const db = getSupabasePublicServerClient();
   if (!db)
-    return localPreviewGames().filter(
+    return localPreviewWorks().filter(
       (w) => !creatorId || w.creatorId === creatorId,
     );
   const result: Work[] = [];
@@ -178,7 +183,7 @@ export async function getPublicWork(id: string) {
 
   const supabase = getSupabasePublicServerClient();
   if (!supabase)
-    return localPreviewGames().find((game) => game.id === id) ?? null;
+    return localPreviewWorks().find((game) => game.id === id) ?? null;
 
   const { data, error } = await supabase
     .from("published_catalog")

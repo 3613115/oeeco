@@ -3,7 +3,7 @@ import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "About",
-  description: "Discover oeeco, a platform for browser games, digital tools, and interactive works operated by OEECO LLC.",
+  description: "Play free browser games from OEECO Studio and independent creators. Learn how OEECO LLC reviews and publishes games.",
   alternates: {
     canonical: "/about",
   },
@@ -12,17 +12,16 @@ export const metadata: Metadata = {
 export default function AboutPage() {
   return (
     <article className="info-page surface">
-      <span className="section-kicker">Discover. Try. Share.</span>
+      <span className="section-kicker">Discover. Play. Share.</span>
       <h1 className="page-title">About oeeco</h1>
       <p>
-        oeeco is a platform for discovering and trying browser games, practical digital tools, and interactive works.
-        It brings together people looking for something useful or engaging and creators building with AI-assisted tools.
+        OEECO is a free browser arcade. Play original games from OEECO Studio alongside games by independent creators. You can start as a guest without installing an app.
       </p>
 
       <section className="info-section">
         <h2>What We Do</h2>
         <p>
-          Browse works, read their descriptions, try them directly in your browser, and share the ones you enjoy.
+          Browse <Link href="/categories/game">all games</Link> by play style, check the controls and start a round. Share a favorite with a friend.
           Creators can sign in and submit their projects for review before they are published on the platform.
         </p>
       </section>
@@ -30,8 +29,7 @@ export default function AboutPage() {
       <section className="info-section">
         <h2>Our Mission</h2>
         <p>
-          Our mission is to make creative work built with AI assistance easier for real users to discover, experience,
-          and share. We want to connect ideas with people who can put them to use.
+          We want players to find a game that fits the time they have, from a single putt to a full tower defense campaign. Our <Link href="/blog">editorial archive</Link> also covers the tools and interactive projects that shaped our early community.
         </p>
       </section>
 
@@ -45,7 +43,7 @@ export default function AboutPage() {
 
       <div className="info-actions">
         <Link className="solid-button" href="/">
-          Explore Works
+          Explore games
         </Link>
       </div>
     </article>

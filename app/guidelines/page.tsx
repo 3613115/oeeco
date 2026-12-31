@@ -3,7 +3,7 @@ import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "Submission Guidelines",
-  description: "Read the oeeco submission rules for AI-made games, tools, interactive pages, and experiments.",
+  description: "Read the oeeco submission rules for independent browser games, playable links, controls and creator credits.",
   alternates: {
     canonical: "/guidelines",
   },
@@ -15,14 +15,13 @@ export default function GuidelinesPage() {
       <span className="section-kicker">Submission Guidelines</span>
       <h1 className="page-title">Share work people can safely open</h1>
       <p>
-        oeeco is designed for real, inspectable web works. A good submission gives viewers a clear reason to open it,
-        credits the creator, and avoids misleading or harmful links.
+        Submit a free browser game through <Link href="/creator">Creator Studio</Link>. Explain the goal, list supported devices and describe the controls a new player needs for the first round.
       </p>
 
       <section className="info-section">
         <h2>What fits</h2>
         <ul className="info-list">
-          <li>AI-assisted games, browser tools, interactive stories, visual pages, prototypes, and creative experiments.</li>
+          <li>Original browser games with a working play link and a cover you have permission to use.</li>
           <li>Playable or viewable URLs that work in a modern browser without requiring a risky download.</li>
           <li>Original work, properly licensed assets, or clearly credited references.</li>
           <li>Clear summaries, relevant tags, and honest descriptions of what the work does.</li>
@@ -58,7 +57,7 @@ export default function GuidelinesPage() {
         <div className="info-grid">
           <div>
             <h3>Enough substance</h3>
-            <p>Submissions should have a real interaction, useful output, playable loop, or thoughtful visual result.</p>
+            <p>Submissions should have a playable loop, clear feedback and an easy way to retry.</p>
           </div>
           <div>
             <h3>Honest presentation</h3>

@@ -3,7 +3,8 @@ import { Wordmark } from "./Wordmark";
 import { SearchTrigger } from "./arcade/GameSearch";
 
 const platformLinks = [
-  ["Explore", "/"],
+  ["Discover", "/"],
+  ["All games", "/categories/game"],
   ["Latest", "/latest"],
   ["Most Played", "/rank"],
   ["Blog", "/blog"],
@@ -28,7 +29,7 @@ export function SiteFooter() {
   return (
     <footer className="site-footer">
       <div className="footer-brand">
-        <Link className="brand" href="/" aria-label="oeeco home">
+        <Link prefetch={false} className="brand" href="/" aria-label="oeeco home">
           <Wordmark />
         </Link>
         <p>Free browser games from OEECO and independent creators.</p>
@@ -42,7 +43,7 @@ export function SiteFooter() {
         <span>Platform</span>
         <SearchTrigger>Search</SearchTrigger>
         {platformLinks.map(([label, href]) => (
-          <Link href={href} key={href}>
+          <Link prefetch={false} href={href} key={href}>
             {label}
           </Link>
         ))}
@@ -50,12 +51,13 @@ export function SiteFooter() {
 
 
       <nav className="footer-links" aria-label="For Creators">
-        <span>For Creators</span><Link href="/creator">Creator Studio</Link>
+        <span>For Creators</span><Link prefetch={false} href="/creator">Creator Studio</Link>
+        <Link prefetch={false} href="/upload">Submit a game</Link>
       </nav>
       <nav className="footer-links" aria-label="Policy links">
         <span>Policies</span>
         {policyLinks.map(([label, href]) => (
-          <Link href={href} key={href}>
+          <Link prefetch={false} href={href} key={href}>
             {label}
           </Link>
         ))}

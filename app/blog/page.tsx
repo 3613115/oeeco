@@ -8,7 +8,7 @@ import { absoluteUrl, siteName } from "@/lib/site";
 export const metadata: Metadata = {
   title: "Blog",
   description:
-    "Read oeeco field tests, case studies, editing notes, and practical guides about AI-made web works, browser games, interactive tools, and creator publishing.",
+    "Explore browser game guides, design case studies and publishing advice for independent game creators on OEECO.",
   alternates: {
     canonical: "/blog",
     types: {
@@ -18,16 +18,16 @@ export const metadata: Metadata = {
   openGraph: {
     title: "oeeco Blog",
     description:
-      "Guides and essays about AI-made web works, Codex workflows, interactive tools, browser games, and creator publishing.",
+      "Explore browser game guides, design case studies and publishing advice for independent game creators on OEECO.",
     url: "/blog",
     type: "website",
   },
 };
 
 export default function BlogPage() {
-  const posts = getAllBlogPosts();
-  const topicGroups = getAllBlogTopics();
-  const featured = posts.find((post) => post.featured) ?? posts[0];
+  const posts = [...getAllBlogPosts()].sort((a, b) => Number(b.tags.includes("browser-games")) - Number(a.tags.includes("browser-games")));
+  const topicGroups = [...getAllBlogTopics()].sort((a,b) => Number(b.slug === "browser-games") - Number(a.slug === "browser-games"));
+  const featured = posts.find((post) => post.slug === "best-ai-made-browser-games-to-study") ?? posts[0];
   const rest = posts.filter((post) => post.slug !== featured?.slug);
   const blogJsonLd = {
     "@context": "https://schema.org",
@@ -35,7 +35,7 @@ export default function BlogPage() {
     name: `${siteName} Blog`,
     url: absoluteUrl("/blog"),
     description:
-      "Guides and essays about AI-made web works, Codex workflows, interactive tools, browser games, and creator publishing.",
+      "Explore browser game guides, design case studies and publishing advice for independent game creators on OEECO.",
     publisher: {
       "@type": "Organization",
       name: siteName,
@@ -78,14 +78,14 @@ export default function BlogPage() {
 
       <div className="blog-hero surface">
         <span className="section-kicker">oeeco Blog</span>
-        <h1 className="page-title">Notes on AI-made web works</h1>
+        <h1 className="page-title">Inside the arcade</h1>
         <p>
-          Field tests, case studies, editing notes, and practical publishing guides for people building browser games,
-          interactive tools, visual experiments, and small software artifacts with AI-assisted workflows.
+          Explore browser games through play tests and design notes. Learn how independent creators teach a first move, tune a challenge and publish a game.
         </p>
         <div className="blog-hero-actions">
-          <Link className="solid-button" href="/upload">
-            Submit a work
+          <Link className="solid-button" href="/categories/game">Play the games</Link>
+          <Link className="ghost-button" href="/upload">
+            Submit a game
           </Link>
           <Link className="ghost-button" href="/guidelines">
             Submission guidelines
@@ -95,32 +95,6 @@ export default function BlogPage() {
           </Link>
         </div>
       </div>
-
-      <section className="blog-topic-hub surface" aria-labelledby="blog-topics-heading">
-        <div>
-          <span className="section-kicker">Start here</span>
-          <h2 id="blog-topics-heading">Explore by topic</h2>
-          <p>Follow the main oeeco themes: field-tested tools, playable games, product craft, publishing, and trustworthy review.</p>
-        </div>
-        <div className="blog-topic-grid">
-          {topicGroups.map((group) => (
-            <article className="blog-topic-card" key={group.title}>
-              <h3>
-                <Link href={`/blog/topics/${group.slug}`}>{group.title}</Link>
-              </h3>
-              <p>{group.description}</p>
-              <div>
-                <Link href={`/blog/topics/${group.slug}`}>View topic</Link>
-                {group.links.map(([label, href]) => (
-                  <Link href={href} key={href}>
-                    {label}
-                  </Link>
-                ))}
-              </div>
-            </article>
-          ))}
-        </div>
-      </section>
 
       {featured && (
         <article className="blog-featured surface">
@@ -150,6 +124,32 @@ export default function BlogPage() {
           </Link>
         </article>
       )}
+
+      <section className="blog-topic-hub surface" aria-labelledby="blog-topics-heading">
+        <div>
+          <span className="section-kicker">Start here</span>
+          <h2 id="blog-topics-heading">Explore by topic</h2>
+          <p>Start with browser games or explore the archive of tools, visual experiments and publishing guides.</p>
+        </div>
+        <div className="blog-topic-grid">
+          {topicGroups.map((group) => (
+            <article className="blog-topic-card" key={group.title}>
+              <h3>
+                <Link href={`/blog/topics/${group.slug}`}>{group.title}</Link>
+              </h3>
+              <p>{group.description}</p>
+              <div>
+                <Link href={`/blog/topics/${group.slug}`}>View topic</Link>
+                {group.links.map(([label, href]) => (
+                  <Link href={href} key={href}>
+                    {label}
+                  </Link>
+                ))}
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
 
       <div className="blog-grid">
         {rest.map((post) => (

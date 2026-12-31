@@ -11,7 +11,9 @@ import { lastGameKey } from "@/lib/game-history";
 import type { GameCardData } from "@/lib/game-catalog";
 import { GamePreviewCard } from "./GamePreviewCard";
 
-export function GameWall({ games }: { games: GameCardData[] }) {
+import { arcadeEvent } from "@/lib/arcade-events";
+
+export function LastPlayed({ games }: { games: Pick<GameCardData, "id" | "title">[] }) {
   const [last, setLast] = useState<string | null>(null);
   useEffect(() => {
     function refresh() {
@@ -32,31 +34,15 @@ export function GameWall({ games }: { games: GameCardData[] }) {
     };
   }, []);
   const recent = games.find((game) => game.id === last);
-  const hero = recent ?? games[0];
-  return (
-    <section className="arc-opening" aria-labelledby="arcade-title">
-      <div className="arc-section-head">
-        <h1 id="arcade-title">{recent ? "Last Played" : "Play a game"}</h1>
-      </div>
-      {hero && (
-        <div className="arc-wall">
-          <GamePreviewCard
-            key={hero.id}
-            game={hero}
-            feature={recent ? "last" : "first"}
-          />
-          <div className="arc-mosaic">
-            {games
-              .filter((game) => game.id !== hero.id)
-              .slice(0, 6)
-              .map((game) => (
-                <GamePreviewCard key={game.id} game={game} />
-              ))}
-          </div>
-        </div>
-      )}
-    </section>
-  );
+  useEffect(() => {
+    if (recent) arcadeEvent({ kind: "return", id: recent.id });
+  }, [recent]);
+  return recent ? (
+    <Link className="last-played" prefetch={false} href={`/works/${recent.id}`}
+      onClick={() => arcadeEvent({ kind: "recent", id: recent.id })}>
+      Last played <strong>{recent.title}</strong> <ArrowRight size={16} />
+    </Link>
+  ) : null;
 }
 
 export function RankingEmpty() {

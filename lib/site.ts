@@ -5,7 +5,7 @@ export const siteName = "oeeco";
 export const siteTitle = "OEECO Arcade | Free Browser Games";
 
 export const siteDescription =
-  "Discover and play free browser games on OEECO. Explore new releases, find your next game and jump back into your last session.";
+  "Free browser games from OEECO and independent creators. Instant play, no downloads and no sign-up needed. Try mini golf, tower defense or multiplayer snake.";
 
 export const defaultOgImage = "/assets/hopscape/cover.webp";
 

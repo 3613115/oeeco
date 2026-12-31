@@ -1,48 +1,6 @@
 body:has(.arc-page, .account-shell) .app-shell {
-  width: min(1432px, 92%);
+  width: min(1432px, 92%, 100% - 2 * max(env(safe-area-inset-left), env(safe-area-inset-right)));
   padding: 0 0 48px;
-}
-/* The capsule itself owns sticky positioning so the margins stay transparent. */
-.arc-header {
-  position: sticky;
-  top: max(10px, env(safe-area-inset-top));
-  z-index: 1200;
-  width: max-content;
-  max-width: calc(100% - 16px);
-  margin: max(12px, env(safe-area-inset-top)) auto 0;
-  padding: 5px 9px;
-  border: 1px solid var(--brand-border);
-  border-radius: 999px;
-  background: var(--brand-surface);
-  backdrop-filter: blur(16px);
-  box-shadow: var(--brand-shadow);
-}
-.arc-header nav {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 3px;
-}
-.arc-header :is(a, button) {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  min-height: 40px;
-  padding: 0 13px;
-  border: 0;
-  border-radius: 999px;
-  color: var(--brand-text);
-  background: transparent;
-  white-space: nowrap;
-  font: inherit;
-  font-size: 14px;
-  font-weight: 650;
-}
-.arc-header :is(a, button):hover,
-.arc-header a[aria-current] {
-  color: var(--brand-purple);
-  background: var(--brand-tint);
 }
 .oeeco-wordmark {
   display: block;
@@ -50,21 +8,6 @@ body:has(.arc-page, .account-shell) .app-shell {
   height: auto;
   flex: none;
 }
-.arc-header .arc-logo {
-  color: var(--brand-text);
-  padding: 0 17px 0 9px;
-}
-.arc-header .arc-account {
-  background: var(--brand-canvas);
-}
-.arc-header .arc-account[aria-current] {
-  background: var(--brand-tint);
-}
-.arc-header svg {
-  width: 16px;
-  height: 16px;
-}
-
 .arc-search-dialog {
   width: min(680px, calc(100% - 36px));
   max-width: none;
@@ -314,19 +257,6 @@ body:has(.arc-page, .account-shell) .app-shell {
 .arc-title-row h1 span {
   color: var(--brand-purple);
 }
-.arc-opening {
-  padding-top: clamp(22px, 3vw, 38px);
-}
-.arc-wall {
-  display: grid;
-  grid-template-columns: 1fr 1.12fr;
-  gap: 12px;
-}
-.arc-mosaic {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-}
 .arc-card {
   display: block;
   isolation: isolate;
@@ -378,20 +308,6 @@ body:has(.arc-page, .account-shell) .app-shell {
 .arc-header :focus-visible {
   outline: 3px solid var(--brand-purple);
   outline-offset: 3px;
-}
-.arc-card.arc-feature {
-  aspect-ratio: auto;
-  min-height: 240px;
-}
-.arc-feature .arc-cover {
-  object-position: center 75%;
-}
-.arc-feature .arc-card-title {
-  opacity: 1;
-  padding: 48px 22px 18px;
-  font-size: clamp(20px, 2.3vw, 32px);
-  font-weight: 760;
-  letter-spacing: -0.035em;
 }
 .arc-launch {
   gap: 7px;
@@ -502,7 +418,9 @@ body:has(.arc-page, .account-shell) .app-shell {
 }
 .arc-poster {
   position: relative;
-  height: clamp(220px, 40vw, 520px);
+  height: clamp(260px, min(42vw, 57svh), 580px);
+  overflow: hidden;
+  background:#171f3a;
   display: grid;
   place-items: center;
   isolation: isolate;
@@ -519,7 +437,7 @@ body:has(.arc-page, .account-shell) .app-shell {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(0deg, #0f1019aa, #11101928);
+  background: linear-gradient(0deg, #0d1027b0, transparent 40%);
   z-index: -1;
 }
 .arc-launch {
@@ -697,13 +615,6 @@ body:has(.reactor-td-player) .arc-header {
 
 
 @media (max-width: 800px) {
-  .arc-wall {
-    grid-template-columns: 1.05fr 1fr;
-  }
-  .arc-mosaic {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
-  }
   .arc-track {
     grid-auto-columns: 32%;
   }
@@ -712,42 +623,11 @@ body:has(.reactor-td-player) .arc-header {
   }
 }
 @media (max-width: 580px) {
-  .arc-header {
-    padding: 4px;
-  }
-  .arc-header nav {
-    gap: 0;
-  }
-  .arc-header :is(a, button) {
-    min-height: 38px;
-    padding: 0 clamp(4px, calc(6vw - 18px), 9px);
-    font-size: 13px;
-  }
-  .arc-header .arc-logo {
-    padding: 0 6px;
-  }
-  .arc-header .oeeco-wordmark {
-    width: 72px;
-  }
-  .arc-header svg {
-    display: none;
-  }
   body:has(.arc-page, .account-shell) .app-shell {
-    width: calc(100% - 24px);
+    width: calc(100% - 2 * max(12px,env(safe-area-inset-left),env(safe-area-inset-right)));
   }
   .arc-title-row {
     padding: 22px 0 14px;
-  }
-  .arc-wall {
-    grid-template-columns: 1fr;
-    gap: 8px;
-  }
-  .arc-card.arc-feature {
-    min-height: 0;
-    aspect-ratio: 1.73;
-  }
-  .arc-mosaic {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .arc-card {
     border-radius: 10px;
@@ -765,7 +645,7 @@ body:has(.reactor-td-player) .arc-header {
     gap: 18px;
   }
   .arc-poster {
-    height: 200px;
+    height: clamp(255px, 88vw, 355px);
   }
   .arc-info p {
     font-size: 15px;
@@ -797,16 +677,6 @@ body:has(.reactor-td-player) .arc-header {
   .arc-shelf-actions a svg {
     display: none;
   }
-  .arc-header :is(a, button) {
-    padding: 0 3px;
-    font-size: 12px;
-  }
-  .arc-header .arc-logo {
-    padding: 0 4px;
-  }
-  .arc-header .oeeco-wordmark {
-    width: 56px;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   .arc-video {
@@ -815,4 +685,51 @@ body:has(.reactor-td-player) .arc-header {
   html:has(.arc-page) {
     scroll-behavior: auto;
   }
+}
+.arc-crumb,.arc-info,.arc-player-bar,.arc-detail .arc-shelf,.arc-launch {font-family:"DM Sans",sans-serif}
+.arc-crumb a,.arc-info a:not(.solid-button,.ghost-button) {color:var(--arc-violet);font-weight:650}
+.arc-crumb {flex-wrap:wrap;overflow-wrap:anywhere;font-size:14px}
+.arc-detail .arc-player {border-radius:22px;box-shadow:0 6px 20px #2d18550a}
+.arc-detail .arc-player:is(:fullscreen,.arc-expanded) {border-radius:0}
+.arc-poster .poster-blur {filter:blur(36px);transform:scale(1.2);opacity:.55}
+.arc-poster .poster-art {object-fit:contain}
+.arc-player .arc-launch {
+  min-height:54px;min-width:185px;max-width:92%;align-self:end;margin-bottom:clamp(20px,3vw,40px);
+  background:var(--arc-lime);color:var(--arc-ink);border-radius:32px;font-weight:800;overflow-wrap:anywhere
+}
+.arc-launch:hover {background:#e5ff97}
+.arc-player-bar {padding:6px 14px; padding-bottom:max(6px,env(safe-area-inset-bottom))}
+.arc-player-bar button,.arc-player-bar a {height:44px;width:44px}
+.arc-player-bar button[aria-label="Fullscreen"] {display:flex;gap:6px;width:auto;padding:0 14px;border-radius:24px;font-size:14px;background:var(--brand-canvas)}
+.arc-player-bar button:hover {background:var(--brand-tint)}
+.arc-player-bar > span {overflow-wrap:anywhere;min-width:0}
+.arc-player:is(:fullscreen,.arc-expanded) .arc-poster {height:calc(100dvh - 56px)}
+.arc-player:is(:fullscreen,.arc-expanded):has(iframe[title="GLOWTAIL"]) {display:grid;grid-template-rows:minmax(0,1fr) auto}
+.arc-player:is(:fullscreen,.arc-expanded) iframe[title="GLOWTAIL"] {height:100%}
+.arc-info {gap:clamp(24px,5vw,68px);margin-top:20px;color:var(--arc-ink)}
+.arc-info>div {min-width:0;overflow-wrap:anywhere}
+.arc-info h1,.arc-info h2 {font:700 clamp(28px,3vw,42px)/1.2 Poppins,sans-serif;letter-spacing:-.02em;color:inherit}
+.arc-info h2 {font-size:clamp(19px,1.6vw,23px)}
+.arc-info p+h2 {margin-top:24px}
+.arc-info .action-row {margin-top:18px;flex-wrap:wrap}
+.arc-info .report-modal-backdrop {z-index:1300}
+.device-tips strong {display:block;color:var(--arc-ink)}
+.device-tips p {background:var(--brand-canvas);padding:12px 16px;border-radius:14px}
+.arc-guide {margin-top:16px}
+.arc-guide summary {padding:10px 0}
+.arc-tags button {min-height:38px;font-weight:650;font-size:14px;padding-inline:13px;border-radius:24px}
+.style-filter button {min-height:44px;background:white}
+.style-filter [aria-pressed=true],.arc-tags button:hover {color:white;background:var(--brand-purple)}
+@media(max-width:800px) {
+  .arc-info {grid-template-columns:1fr}
+  .arc-player-bar {padding-inline:8px}
+  .arc-detail .arc-player {border-radius:14px}
+  .arc-player .arc-launch {min-height:48px;font-size:16px}
+}
+@media(max-width:460px) {
+  .arc-player-bar button[aria-label="Fullscreen"] {font-size:0;gap:0;padding:0 12px}
+  .arc-info .action-row>* {max-width:100%}
+}
+@media (max-height:510px) and (orientation:landscape) {
+  #play-glowtail:not(:fullscreen,.arc-expanded) .arc-player-content:has(iframe) {height:calc(100dvh - 58px - env(safe-area-inset-bottom))}
 }

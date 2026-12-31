@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import "./arcade.css";
+import "./navigation.css";
+
 import { SiteFooter } from "@/components/SiteFooter";
 import { AdLoader, SiteFrame, SiteOnly } from "@/components/SiteFrame";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -14,6 +16,8 @@ import {
   siteTitle,
   siteUrl,
 } from "@/lib/site";
+
+export const viewport = { width: "device-width", initialScale: 1, viewportFit: "cover" };
 
 export const metadata: Metadata = {
   title: {
@@ -64,13 +68,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en">
       <head>
-        <AdLoader>
+        {process.env.VERCEL_ENV === "production" && <AdLoader>
           <script
             async
             src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${googleAdSenseClient}`}
             crossOrigin="anonymous"
           />
-        </AdLoader>
+        </AdLoader>}
       </head>
       <body>
         <SiteOnly>

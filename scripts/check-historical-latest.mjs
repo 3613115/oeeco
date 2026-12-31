@@ -87,7 +87,7 @@ try {
     assert.equal(dates.get(revision.id), revision.first_recorded_release_at);
     assert.equal(dates.get(undated.id), undefined, "no invented publication date");
     assert.deepEqual(workLinks(latestPage), latest, "Latest includes each dated fixture in order");
-    assert.deepEqual(workLinks(home), [...latest, undated.id], "Home keeps the same dated order and retains undated games");
+    assert.deepEqual(workLinks(home).sort(), [...latest, undated.id].sort(), "Discover includes all dated and undated games once across play styles");
     assert.match(await read(origin, "/creators/fixture_creator"), /Historic Reviewed Game/);
     console.log("Historical Latest regression checks passed.");
 

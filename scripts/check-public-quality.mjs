@@ -88,7 +88,10 @@ console.log("\nAll public quality checks passed.");
 
 async function checkOperationalRoutes() {
   const home = await fetchPage("/");
-  if (!home.text.includes("pagead2.googlesyndication.com/pagead/js/adsbygoogle.js")) {
+  const local = ["localhost", "127.0.0.1", "[::1]"].includes(new URL(site).hostname);
+  const loader = home.text.includes("pagead2.googlesyndication.com/pagead/js/adsbygoogle.js");
+  if (local && loader) failures.push("local preview must not load AdSense");
+  if (!local && !loader) {
     failures.push("homepage is missing the Google AdSense loader script");
   }
 
